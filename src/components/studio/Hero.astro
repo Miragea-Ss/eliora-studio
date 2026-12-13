@@ -1,0 +1,86 @@
+---
+import Art from './Art.astro'
+import Arrow from './Arrow.astro'
+import { catalog, localize, url, type Lang } from '../../data/studio'
+const { lang } = Astro.props as { lang: Lang }
+const t = localize(lang)
+const { items } = catalog(lang)
+const slides = [
+  ['lake-como', 'Lake Como, Italy'],
+  ['cinema', 'Personal Cinema'],
+  ['beyond', 'Beyond Reality'],
+]
+---
+
+<section class="hero" aria-label={t('作品イメージ', 'Concept images', '创意示意图')}>
+  {slides.map(([image], i) => (
+    <div class:list={['slide', { active: i === 0 }]} aria-hidden="true">
+      <Art image={image} hero eager={!i} />
+    </div>
+  ))}
+  <div class="heroText wrap">
+    <p class="eyebrow">Personalized AI Art &amp; Cinematic Experiences</p>
+    <h1>
+      Beyond Reality.
+      <br />
+      <em>Beyond Imagination.</em>
+    </h1>
+    <p class="tagline">Your Dreams. Your Beauty. Your Universe.</p>
+    <p class="message">
+      {t(
+        '現実の制約を超え、あなたの夢を美しい作品へ。',
+        'From your photographs to a world you imagine.',
+        '超越现实的界限，让梦想化为美丽的作品。',
+      )}
+    </p>
+    <div class="actions">
+      <a class="button" href="#signature">
+        {t('体験を探す', 'Explore Experiences', '探索体验')}
+        <Arrow />
+      </a>
+      <a class="textLink" href={url(lang, 'contact')}>
+        {t('夢を相談する', 'Create Your Dream', '咨询创意')}
+        <Arrow />
+      </a>
+    </div>
+  </div>
+  <div class="heroFoot wrap">
+    <div class="pager">
+      <button class="circle prev" aria-label={t('前の画像', 'Previous image', '上一张')}>
+        <Arrow />
+      </button>
+      <button class="circle next" aria-label={t('次の画像', 'Next image', '下一张')}>
+        <Arrow />
+      </button>
+      <span id="current">01</span>
+      <span class="track"></span>
+      <span>03</span>
+    </div>
+    <a class="scroll" href="#signature">
+      Scroll <span></span>
+    </a>
+    <div class="caption" aria-live="polite">
+      {slides.map(([image, label], i) => (
+        <span hidden={i !== 0} title={items.find((item) => item.image === image)?.alt}>
+          {label}
+        </span>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const slides = document.querySelectorAll('.slide')
+  const captions = document.querySelectorAll<HTMLElement>('.caption span')
+  let index = 0
+  function change(direction: number) {
+    index = (index + direction + slides.length) % slides.length
+    slides.forEach((item, i) => {
+      item.classList.toggle('active', i === index)
+      captions[i].hidden = i !== index
+    })
+    document.querySelector('#current')!.textContent = String(index + 1).padStart(2, '0')
+    document.querySelector<HTMLElement>('.track')!.style.setProperty('--offset', index * 100 + '%')
+  }
+  document.querySelector('.prev')?.addEventListener('click', () => change(-1))
+  document.querySelector('.next')?.addEventListener('click', () => change(1))
+</script>

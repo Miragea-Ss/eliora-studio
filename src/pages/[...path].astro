@@ -1,0 +1,346 @@
+---
+import Studio from '../site-layouts/Studio.astro'
+import { catalog, localize, priceText, languages, paths, url, email, type Lang } from '../data/studio'
+import { copy } from '../data/studio-copy'
+import Hero from '../components/studio/Hero.astro'
+import Art from '../components/studio/Art.astro'
+import Arrow from '../components/studio/Arrow.astro'
+import Contact from '../components/studio/Contact.astro'
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    paths.map((path) => ({
+      params: { path: url(lang, path).slice(1, -1) || undefined },
+      props: { lang, path },
+    })),
+  )
+}
+const { lang, path } = Astro.props as { lang: Lang; path: string }
+const { pages, intro, note, sample, steps, difference, faq, policy } = copy(lang)
+const { items, plans } = catalog(lang)
+const t = localize(lang)
+const link = (p: string) => url(lang, p)
+const home = path === ''
+const show = (p: string) => home || path === p
+const detail = items.find((i) => 'experiences/' + i.slug === path)
+const sections = [
+  ['Signature Experiences', t('シグネチャー体験', 'Our collection', '精选体验'), items.slice(0, 4)],
+  ['Beyond the Limits of Reality', t('もっと自由な世界へ', 'Further afield', '更多灵感'), items.slice(4, 8)],
+] as const
+const title = detail ? detail.name + ' · ' + detail.title : pages[path]
+const description =
+  detail?.copy ||
+  policy[path]?.[0] ||
+  (
+    {
+      pricing: note,
+      gallery: sample,
+      'how-it-works': steps.map((s) => s[0]).join(' / '),
+      contact: note,
+      faq: faq[0].join(' '),
+      about: difference[0][1],
+    } as Record<string, string>
+  )[path] ||
+  intro
+const gallery = home ? [items[8], items[5], items[2]] : items
+const status = (s: string) =>
+  s === 'soon' ? t('準備中', 'Coming soon', '筹备中') : t('相談受付中', 'Enquiries only', '接受咨询')
+const consult = (slug: string) => link('contact') + '?experience=' + slug
+---
+
+<Studio {lang} {path} {title} {description}>
+  {home && <Hero {lang} />}
+  {!home && !detail && !['pricing', 'faq', 'how-it-works'].includes(path) && (
+    <div class="wrap pageTitle">
+      <a class="eyebrow" href={link('')}>
+        Eliora Studio
+      </a>
+      <h1>{title}</h1>
+      {['experiences', 'about'].includes(path) && <p>{intro}</p>}
+      {path === 'contact' && <p>{note}</p>}
+    </div>
+  )}
+  {detail && (
+    <article class="wrap feature detail">
+      <Art image={detail.image} alt={detail.alt} eager sizes="(max-width: 760px) 90vw, 45vw" />
+      <div>
+        <a class="eyebrow" href={link('experiences')}>
+          {pages.experiences}
+        </a>
+        <h1>{detail.name}</h1>
+        <h2>{detail.title}</h2>
+        <p>{detail.copy}</p>
+        <p class="scenes">{detail.scenes}</p>
+        {detail.plans.length === 0 && (
+          <p>
+            {t(
+              '内容に応じて個別にお見積もりします。',
+              'Quoted individually according to scope.',
+              '根据内容单独报价。',
+            )}
+          </p>
+        )}
+        {detail.plans
+          .filter((id) => plans[id])
+          .map((id) => (
+            <p class="quote">
+              {plans[id].name} · {priceText(plans[id], lang)}
+              <br />
+              {plans[id].content} · {status(plans[id].status)}
+            </p>
+          ))}
+        <p class="fine">
+          {note} {sample}
+        </p>
+        <a class="button" href={consult(detail.slug)}>
+          {pages.contact}
+          <Arrow />
+        </a>
+        <a class="back" href={link('pricing')}>
+          {pages.pricing}
+        </a>
+      </div>
+    </article>
+  )}
+  {show('experiences') && (
+    <div class="wrap collections" id="signature">
+      {sections.map(([heading, label, list], index) => (
+        <section class="collection">
+          <div class="sectionHead">
+            <div>
+              <span class="eyebrow">{label}</span>
+              <h2>{heading}</h2>
+            </div>
+            {index === 0 && home && (
+              <a class="textLink" href={link('experiences')}>
+                {t('すべての体験を見る', 'All experiences', '探索全部体验')}
+                <Arrow />
+              </a>
+            )}
+          </div>
+          <div class:list={['editions', { second: index }]}>
+            {list.map((item) => (
+              <a class="edition" href={link('experiences/' + item.slug)}>
+                <div class="frame">
+                  <Art image={item.image} alt={item.alt} />
+                </div>
+                <h3>
+                  {item.name}
+                  <Arrow />
+                </h3>
+                <p>{item.title}</p>
+                {plans[item.plans[0]] && (
+                  <span>
+                    {priceText(plans[item.plans[0]], lang)} · {status(plans[item.plans[0]].status)}
+                  </span>
+                )}
+              </a>
+            ))}
+          </div>
+          {!index && (
+            <p class="fine">
+              {note} <a href={link('ai-disclosure')}>{sample}</a>
+            </p>
+          )}
+        </section>
+      ))}
+      <a class="bespoke" href={link('experiences/' + items[8].slug)}>
+        <span>{items[8].name}</span>
+        {items[8].title}
+        <Arrow />
+      </a>
+    </div>
+  )}
+  {show('how-it-works') && (
+    <section class="block process">
+      <div class="wrap">
+        <span class="eyebrow">{t('制作の流れ', 'From idea to artwork', '制作流程')}</span>
+        {home ? <h2>How It Works</h2> : <h1>How It Works</h1>}
+        <ol>
+          {steps.map(([name, body], i) => (
+            <li>
+              <em>0{i + 1}</em>
+              <h3>{name}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+  {show('gallery') && (
+    <section class="block wrap gallery">
+      <div class="sectionHead">
+        <div>
+          <span class="eyebrow">{t('イメージギャラリー', 'Concept studies', '创意画廊')}</span>
+          <h2>Cinematic Gallery</h2>
+        </div>
+        {home && (
+          <a class="textLink" href={link('gallery')}>
+            {pages.gallery}
+            <Arrow />
+          </a>
+        )}
+      </div>
+      <div class="mosaic">
+        {gallery.map((item, i) => (
+          <button
+            class="light"
+            aria-label={item.alt}
+            data-title={item.name}
+            data-path={link('experiences/' + item.slug)}
+          >
+            <Art
+              image={item.image}
+              alt={item.alt}
+              sizes={i === 0 ? '90vw' : '(max-width: 700px) 45vw, 32vw'}
+            />
+            <span aria-hidden="true">+</span>
+          </button>
+        ))}
+      </div>
+      <dialog aria-label={pages.gallery}>
+        <button class="circle close" aria-label={t('閉じる', 'Close', '关闭')}>
+          ×
+        </button>
+        <div id="art"></div>
+        <a class="textLink" id="artLink"></a>
+      </dialog>
+      <p class="fine">{sample}</p>
+      {items.some((i) => i.film) ? (
+        items.map(
+          (i) =>
+            i.film && (
+              <video controls preload="none" poster={i.film.poster}>
+                {i.film.webm && <source src={i.film.webm} type="video/webm" />}
+                <source src={i.film.mp4} type="video/mp4" />
+                <track kind="captions" src={i.film.captions} srclang={lang} default />
+              </video>
+            ),
+        )
+      ) : (
+        <p class="fine">
+          {t('映像作品は現在準備中です。', 'Film previews are in preparation.', '影片正在筹备中。')}
+        </p>
+      )}
+    </section>
+  )}
+  {show('about') && (
+    <section class="wrap block feature about">
+      <Art image="cinema" alt={items[3].alt} sizes="(max-width:760px) 90vw, 40vw" />
+      <div>
+        <span class="eyebrow">{t('私たちのこだわり', 'About the studio', '关于工作室')}</span>
+        <h2>The Eliora Difference</h2>
+        {home && <p>{intro}</p>}
+        {difference.map(([name, body]) => (
+          <div>
+            <h3>{name}</h3>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  {show('pricing') && (
+    <section class="wrap block split">
+      <div>
+        <span class="eyebrow">{t('参考料金', 'Guide prices', '参考价格')}</span>
+        {home ? <h2>Pricing</h2> : <h1>Pricing</h1>}
+        <p>{note}</p>
+        {home && (
+          <a class="textLink" href={link('pricing')}>
+            {t('すべての料金を見る', 'View all pricing', '查看全部价格')}
+            <Arrow />
+          </a>
+        )}
+      </div>
+      <div>
+        {Object.entries(plans)
+          .slice(0, home ? 4 : undefined)
+          .map(([id, plan]) => (
+            <div class="row">
+              <div>
+                <h3>{plan.name}</h3>
+                <p>{plan.content}</p>
+              </div>
+              <div>
+                <b>{priceText(plan, lang)}</b>
+                {plan.status === 'soon' ? (
+                  <small>{status(plan.status)}</small>
+                ) : (
+                  <a href={consult(items.find((i) => i.plans.includes(id))!.slug)}>{status(plan.status)} ↗</a>
+                )}
+              </div>
+            </div>
+          ))}
+      </div>
+    </section>
+  )}
+  {show('faq') && (
+    <section class="wrap block split">
+      <div>
+        <span class="eyebrow">{t('よくある質問', 'Common questions', '常见问题')}</span>
+        {home ? <h2>FAQ</h2> : <h1>FAQ</h1>}
+      </div>
+      <div>
+        {faq.map(([q, a]) => (
+          <details class="question">
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+  {path === 'contact' && (
+    <div class="wrap">
+      <Contact {lang} />
+    </div>
+  )}
+  {policy[path] && (
+    <article class="wrap policy">
+      {policy[path].map((p) => (
+        <p>{p}</p>
+      ))}
+      <a href={'mailto:' + email}>{email}</a>
+    </article>
+  )}
+  {path !== 'contact' && !detail && !policy[path] && (
+    <section class="final block">
+      <div class="wrap">
+        <span class="star" aria-hidden="true">
+          ✧
+        </span>
+        <h2>
+          Your Life. Your Story.
+          <br />
+          <em>Your Masterpiece.</em>
+        </h2>
+        <a class="button" href={link('contact')}>
+          {pages.contact}
+          <Arrow />
+        </a>
+      </div>
+    </section>
+  )}
+</Studio>
+<script>
+  const viewer = document.querySelector('dialog')
+  if (viewer) {
+    const link = viewer.querySelector('a')!
+    document.querySelectorAll<HTMLButtonElement>('.light').forEach((button) => {
+      button.onclick = () => {
+        const image = button.querySelector('img')!.cloneNode() as HTMLImageElement
+        image.sizes = '95vw'
+        image.loading = 'eager'
+        viewer.querySelector('#art')!.replaceChildren(image)
+        link.href = button.dataset.path!
+        link.textContent = button.dataset.title + ' →'
+        viewer.showModal()
+      }
+    })
+    viewer.querySelector('button')!.onclick = () => viewer.close()
+    viewer.onclick = (e) => {
+      if (e.target === viewer) viewer.close()
+    }
+  }
+</script>

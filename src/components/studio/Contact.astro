@@ -1,0 +1,155 @@
+---
+import { catalog, localize, url, email, type Lang } from '../../data/studio'
+const { lang } = Astro.props as { lang: Lang }
+const t = localize(lang)
+const { items } = catalog(lang)
+---
+
+<div class="contact">
+  <p>
+    {t(
+      '思い浮かぶことだけ、言葉でお聞かせください。写真や共有リンクは送らないでください。',
+      'Tell us as much or as little as you like. Please do not send photos or sharing links.',
+      '请用文字描述你的想法。请勿发送照片或分享链接。',
+    )}
+  </p>
+  <form id="draft" autocomplete="off">
+    <label>
+      {t('ご希望の体験', 'Experience', '体验')}
+      <select id="choice">
+        <option value="">{t('相談して決めたい', 'Help me choose', '希望一起选择')}</option>
+        {items.map((item) => (
+          <option value={item.slug}>{item.name}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      {t('作品の形式', 'Format', '作品形式')}
+      <select>
+        <option>{t('未定', 'Undecided', '待定')}</option>
+        <option>{t('画像', 'Images', '图片')}</option>
+        <option>{t('映像', 'Film', '影片')}</option>
+        <option>{t('画像と映像', 'Both', '两者')}</option>
+      </select>
+    </label>
+    <label>
+      {t('場所', 'Location', '地点')}
+      <input
+        maxlength="60"
+        placeholder={t('例　京都、桜の並木道', 'Kyoto, under the cherry trees', '京都樱花小径')}
+      />
+    </label>
+    <label>
+      {t('衣装・スタイル', 'Wardrobe & style', '服装与风格')}
+      <input
+        maxlength="60"
+        placeholder={t('例　白無垢、朱色の番傘', 'A white kimono, a red parasol', '白无垢与红伞')}
+      />
+    </label>
+    <label class="full">
+      {t('世界観・その他のご要望', 'Your vision and other wishes', '创作构想及其他要求')}
+      <textarea
+        rows="4"
+        maxlength="400"
+        placeholder={t(
+          'どんな場面を残したいですか？',
+          'What moment would you like to capture?',
+          '想留住怎样的画面？',
+        )}
+      ></textarea>
+    </label>
+    <label class="full">
+      {t('希望納期', 'Preferred timing', '期望交期')}
+      <input
+        maxlength="40"
+        placeholder={t('例　来年の結婚記念日までに', 'By our anniversary next year', '明年结婚纪念日前')}
+      />
+    </label>
+    <p class="full fine">
+      {t(
+        '端末内で下書きを作ります。メールアプリで送信するまで、内容はスタジオに届きません。',
+        'Your draft stays on your device until you send it from your email app.',
+        '草稿保存在本机，直至你在邮件应用中发送。',
+      )}{' '}
+      <a href={url(lang, 'privacy')}>{t('個人情報の扱い', 'Privacy', '隐私政策')}</a>
+    </p>
+    <button class="button" type="submit" disabled>
+      {t('相談文を作成', 'Prepare enquiry', '生成咨询草稿')}
+    </button>
+  </form>
+  <div id="ready" hidden>
+    <label>
+      {t('相談文をご確認ください', 'Review your draft', '确认草稿')}
+      <textarea rows="8" id="preview" readonly></textarea>
+    </label>
+    <div class="actions">
+      <a class="button" id="mail" href={'mailto:' + email}>
+        {t('メールアプリを開く', 'Open email app', '打开邮件应用')}
+      </a>
+      <button class="textLink" id="copy">
+        {t('本文をコピー', 'Copy message', '复制内容')}
+      </button>
+    </div>
+    <p
+      role="status"
+      id="feedback"
+      data-success={t('コピーしました', 'Copied', '已复制')}
+      data-error={t(
+        '本文を選択しました。手動でコピーしてください。',
+        'Text selected. Please copy it manually.',
+        '已选中，请手动复制。',
+      )}
+    ></p>
+  </div>
+  <p>
+    {t('直接メールでご相談いただけます。', 'Or write directly to', '也可直接发送邮件至')}{' '}
+    <a href={'mailto:' + email}>{email}</a>
+  </p>
+</div>
+<script>
+  const choice = document.querySelector<HTMLSelectElement>('#choice')
+  if (choice) {
+    const params = new URLSearchParams(location.search)
+    choice.value = params.get('experience') || ''
+    if (choice.selectedIndex < 0) choice.selectedIndex = 0
+    const form = document.querySelector<HTMLFormElement>('#draft')!
+    const ready = document.querySelector<HTMLElement>('#ready')!
+    const body = document.querySelector<HTMLTextAreaElement>('#preview')!
+    const feedback = document.querySelector<HTMLElement>('#feedback')!
+    form.querySelector('button')!.disabled = false
+    form.oninput = () => {
+      ready.hidden = true
+      feedback.textContent = ''
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault()
+      const fields = form.querySelectorAll<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>(
+        'select,input,textarea',
+      )
+      body.value = Array.from(fields, (field) => {
+        const value = field instanceof HTMLSelectElement ? field.selectedOptions[0].text : field.value.trim()
+        return value ? field.labels![0].firstChild!.textContent + ': ' + value : ''
+      })
+        .filter(Boolean)
+        .join('\n\n')
+      const link = document.querySelector<HTMLAnchorElement>('#mail')!
+      link.href =
+        link.href.split('?')[0] +
+        '?subject=' +
+        encodeURIComponent('ELIORA STUDIO · ' + choice.selectedOptions[0].text) +
+        '&body=' +
+        encodeURIComponent(body.value)
+      ready.hidden = false
+      body.focus()
+    }
+    document.querySelector<HTMLButtonElement>('#copy')!.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(body.value)
+        feedback.textContent = feedback.dataset.success!
+      } catch {
+        body.select()
+        feedback.textContent = feedback.dataset.error!
+      }
+    }
+  }
+</script>
