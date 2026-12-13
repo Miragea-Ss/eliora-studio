@@ -1,0 +1,18 @@
+---
+import { formatPrice, marketFor } from '../../data/pricing'
+import type { Plan, Lang } from '../../data/studio'
+interface Props {
+  plan: Plan
+  lang: Lang
+}
+const { plan, lang } = Astro.props
+---
+
+<span
+  data-price
+  data-jpy={formatPrice(plan, lang, 'JPY')}
+  data-usd={formatPrice(plan, lang, 'USD')}
+  data-cny={formatPrice(plan, lang, 'CNY')}
+>
+  {formatPrice(plan, lang, marketFor(lang).currency)}
+</span>

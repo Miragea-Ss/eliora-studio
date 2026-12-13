@@ -2,7 +2,8 @@
 import { catalog, localize, url, email, type Lang } from '../../data/studio'
 const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
-const { items } = catalog(lang)
+import Price from './Price.astro'
+const { items, plans } = catalog(lang)
 ---
 
 <div class="contact">
@@ -19,7 +20,7 @@ const { items } = catalog(lang)
       <select id="choice">
         <option value="">{t('相談して決めたい', 'Help me choose', '希望一起选择')}</option>
         {items.map((item) => (
-          <option value={item.slug}>{item.name}</option>
+          <option value={item.slug}>{item.label}</option>
         ))}
       </select>
     </label>
@@ -32,6 +33,23 @@ const { items } = catalog(lang)
         <option>{t('画像と映像', 'Both', '两者')}</option>
       </select>
     </label>
+    <div class="full guide" aria-live="polite">
+      {items.map((item) => {
+        const plan = plans[item.plans[0]]
+        return (
+          <p hidden data-for={item.slug}>
+            {plan ? (
+              <>
+                {t('参考料金', 'Estimate', '参考价')} · {plan.name} · <Price plan={plan} lang={lang} /> ·{' '}
+                {plan.content}
+              </>
+            ) : (
+              t('個別にお見積もりします。', 'Quoted individually.', '单独报价。')
+            )}
+          </p>
+        )
+      })}
+    </div>
     <label>
       {t('場所', 'Location', '地点')}
       <input
@@ -43,7 +61,7 @@ const { items } = catalog(lang)
       {t('衣装・スタイル', 'Wardrobe & style', '服装与风格')}
       <input
         maxlength="60"
-        placeholder={t('例　白無垢、朱色の番傘', 'A white kimono, a red parasol', '白无垢与红伞')}
+        placeholder={t('例　クラシックな黒のドレス', 'A classic black dress', '经典黑色礼服')}
       />
     </label>
     <label class="full">
@@ -121,6 +139,20 @@ const { items } = catalog(lang)
       ready.hidden = true
       feedback.textContent = ''
     }
+    function updateSelection() {
+      document
+        .querySelectorAll<HTMLElement>('[data-for]')
+        .forEach((p) => (p.hidden = p.dataset.for !== choice!.value))
+      document.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((link) => {
+        link.search = choice!.value ? new URLSearchParams({ experience: choice!.value }).toString() : ''
+      })
+    }
+    choice.addEventListener('change', updateSelection)
+    updateSelection()
+    document.addEventListener('studio:currency', () => {
+      ready.hidden = true
+      feedback.textContent = ''
+    })
     form.onsubmit = (e) => {
       e.preventDefault()
       const fields = form.querySelectorAll<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>(
@@ -132,6 +164,8 @@ const { items } = catalog(lang)
       })
         .filter(Boolean)
         .join('\n\n')
+      const estimate = form.querySelector('[data-for]:not([hidden])')?.textContent
+      if (estimate) body.value += '\n\n' + estimate
       const link = document.querySelector<HTMLAnchorElement>('#mail')!
       link.href =
         link.href.split('?')[0] +

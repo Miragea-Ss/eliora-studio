@@ -1,7 +1,8 @@
 ---
 import Studio from '../site-layouts/Studio.astro'
-import { catalog, localize, priceText, languages, paths, url, email, type Lang } from '../data/studio'
+import { catalog, localize, languages, paths, url, email, type Lang } from '../data/studio'
 import { copy } from '../data/studio-copy'
+import Price from '../components/studio/Price.astro'
 import Hero from '../components/studio/Hero.astro'
 import Art from '../components/studio/Art.astro'
 import Arrow from '../components/studio/Arrow.astro'
@@ -16,23 +17,31 @@ export function getStaticPaths() {
 }
 const { lang, path } = Astro.props as { lang: Lang; path: string }
 const { pages, intro, note, sample, steps, difference, faq, policy } = copy(lang)
-const { items, plans } = catalog(lang)
+const { items, primary, cultural, bespoke, bySlug, plans } = catalog(lang)
 const t = localize(lang)
 const link = (p: string) => url(lang, p)
 const home = path === ''
 const show = (p: string) => home || path === p
 const detail = items.find((i) => 'experiences/' + i.slug === path)
 const sections = [
-  ['Signature Experiences', t('シグネチャー体験', 'Our collection', '精选体验'), items.slice(0, 4)],
-  ['Beyond the Limits of Reality', t('もっと自由な世界へ', 'Further afield', '更多灵感'), items.slice(4, 8)],
+  ['Signature Experiences', t('シグネチャー体験', 'Our collection', '精选体验'), primary.slice(0, 4)],
+  [
+    'Love & Imagination',
+    t('ふたりの物語と幻想の世界', 'Vows, escapes and fantasy', '浪漫与幻想'),
+    primary.slice(4),
+  ],
 ] as const
-const title = detail ? detail.name + ' · ' + detail.title : pages[path]
+const title = detail ? detail.label + ' · ' + detail.title : pages[path]
 const description =
   detail?.copy ||
   policy[path]?.[0] ||
   (
     {
-      pricing: note,
+      pricing: t(
+        'ポートレートから短編映画まで、制作内容と地域別の参考料金をご覧いただけます。',
+        'Explore regional price estimates for portraits, travel albums and personal films.',
+        '查看肖像、旅行相册及个人影片的各市场参考价格。',
+      ),
       gallery: sample,
       'how-it-works': steps.map((s) => s[0]).join(' / '),
       contact: note,
@@ -41,7 +50,7 @@ const description =
     } as Record<string, string>
   )[path] ||
   intro
-const gallery = home ? [items[8], items[5], items[2]] : items
+const gallery = home ? [bespoke, bySlug['life-anniversary'], bySlug['beyond-reality']] : items
 const status = (s: string) =>
   s === 'soon' ? t('準備中', 'Coming soon', '筹备中') : t('相談受付中', 'Enquiries only', '接受咨询')
 const consult = (slug: string) => link('contact') + '?experience=' + slug
@@ -70,6 +79,23 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
         <h2>{detail.title}</h2>
         <p>{detail.copy}</p>
         <p class="scenes">{detail.scenes}</p>
+        {detail.slug === 'dream-wedding' && (
+          <a class="textLink" href={link('experiences/' + cultural.slug)}>
+            {cultural.label}
+            <Arrow />
+          </a>
+        )}
+        {detail === cultural && (
+          <a class="textLink" href={link('experiences/dream-wedding')}>
+            {bySlug['dream-wedding'].label}
+            <Arrow />
+          </a>
+        )}
+        {detail !== bespoke && (
+          <p>
+            <a href={link('experiences/' + bespoke.slug)}>{bespoke.label}</a>
+          </p>
+        )}
         {detail.plans.length === 0 && (
           <p>
             {t(
@@ -83,7 +109,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
           .filter((id) => plans[id])
           .map((id) => (
             <p class="quote">
-              {plans[id].name} · {priceText(plans[id], lang)}
+              {plans[id].name} · <Price plan={plans[id]} lang={lang} />
               <br />
               {plans[id].content} · {status(plans[id].status)}
             </p>
@@ -130,7 +156,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                 <p>{item.title}</p>
                 {plans[item.plans[0]] && (
                   <span>
-                    {priceText(plans[item.plans[0]], lang)} · {status(plans[item.plans[0]].status)}
+                    <Price plan={plans[item.plans[0]]} lang={lang} /> · {status(plans[item.plans[0]].status)}
                   </span>
                 )}
               </a>
@@ -143,9 +169,23 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
           )}
         </section>
       ))}
-      <a class="bespoke" href={link('experiences/' + items[8].slug)}>
-        <span>{items[8].name}</span>
-        {items[8].title}
+      <a class="tradition" href={link('experiences/' + cultural.slug)}>
+        <Art image={cultural.image} alt={cultural.alt} sizes="90px" />
+        <div>
+          <span class="eyebrow">Dream Wedding</span>
+          <h3>
+            {cultural.name} · {cultural.label === cultural.name ? cultural.title : cultural.label}
+          </h3>
+        </div>
+        <Arrow />
+      </a>
+      <a class="bespoke" href={link('experiences/' + bespoke.slug)}>
+        <span>{bespoke.name}</span>
+        {t(
+          '全7カテゴリーに対応するオーダーメイド',
+          'Tailor any of the seven experiences',
+          '七种体验均可专属定制',
+        )}
         <Arrow />
       </a>
     </div>
@@ -186,7 +226,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
           <button
             class="light"
             aria-label={item.alt}
-            data-title={item.name}
+            data-title={item.label}
             data-path={link('experiences/' + item.slug)}
           >
             <Art
@@ -226,7 +266,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   )}
   {show('about') && (
     <section class="wrap block feature about">
-      <Art image="cinema" alt={items[3].alt} sizes="(max-width:760px) 90vw, 40vw" />
+      <Art image="cinema" alt={bySlug['personal-cinema'].alt} sizes="(max-width:760px) 90vw, 40vw" />
       <div>
         <span class="eyebrow">{t('私たちのこだわり', 'About the studio', '关于工作室')}</span>
         <h2>The Eliora Difference</h2>
@@ -263,7 +303,9 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                 <p>{plan.content}</p>
               </div>
               <div>
-                <b>{priceText(plan, lang)}</b>
+                <b>
+                  <Price plan={plan} lang={lang} />
+                </b>
                 {plan.status === 'soon' ? (
                   <small>{status(plan.status)}</small>
                 ) : (

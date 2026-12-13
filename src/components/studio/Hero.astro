@@ -4,18 +4,34 @@ import Arrow from './Arrow.astro'
 import { catalog, localize, url, type Lang } from '../../data/studio'
 const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
-const { items } = catalog(lang)
-const slides = [
-  ['lake-como', 'Lake Como, Italy'],
-  ['cinema', 'Personal Cinema'],
-  ['beyond', 'Beyond Reality'],
-]
+const { primary } = catalog(lang)
+const shortNames: Record<string, string> = {
+  'luxury-portrait': '肖像',
+  'dream-travel': '旅',
+  'life-anniversary': '記念日',
+  'personal-cinema': '短編映画',
+  'dream-wedding': '婚礼',
+  'dream-honeymoon': '新婚旅行',
+  'beyond-reality': '幻想の世界',
+}
+const slides = primary.map((item) => ({
+  ...item,
+  heroImage: item.slug === 'dream-wedding' ? 'lake-como' : item.image,
+}))
 ---
 
-<section class="hero" aria-label={t('作品イメージ', 'Concept images', '创意示意图')}>
-  {slides.map(([image], i) => (
-    <div class:list={['slide', { active: i === 0 }]} aria-hidden="true">
-      <Art image={image} hero eager={!i} />
+<section
+  class="hero"
+  tabindex="0"
+  aria-roledescription={t('スライドショー', 'carousel', '轮播图')}
+  aria-label={t('7つの体験', 'Seven experiences', '七种体验')}
+>
+  {slides.map(({ heroImage }, i) => (
+    <div class:list={['slide', heroImage, { active: i === 0 }]} aria-hidden="true">
+      <div class="ambience">
+        <Art image={heroImage} sizes="320px" />
+      </div>
+      <Art image={heroImage} hero eager={!i} />
     </div>
   ))}
   <div class="heroText wrap">
@@ -29,12 +45,19 @@ const slides = [
     <p class="message">
       {t(
         '現実の制約を超え、あなたの夢を美しい作品へ。',
-        'From your photographs to a world you imagine.',
-        '超越现实的界限，让梦想化为美丽的作品。',
+        'Transform your dreams into extraordinary visual experiences.',
+        '超越现实的限制，将您的梦想化为美丽的艺术作品。',
+      )}
+    </p>
+    <p class="audience">
+      {t(
+        'お一人で、家族と、ふたりで。旅や記念日を肖像や映画に。',
+        'Portraits, journeys and films for individuals, families and couples.',
+        '为个人、家庭与伴侣定制肖像、旅行纪念与短片。',
       )}
     </p>
     <div class="actions">
-      <a class="button" href="#signature">
+      <a class="button" href="#worlds">
         {t('体験を探す', 'Explore Experiences', '探索体验')}
         <Arrow />
       </a>
@@ -52,35 +75,119 @@ const slides = [
       <button class="circle next" aria-label={t('次の画像', 'Next image', '下一张')}>
         <Arrow />
       </button>
+      <button
+        class="circle playback"
+        data-play={t('再生', 'Play slideshow', '播放')}
+        data-pause={t('一時停止', 'Pause slideshow', '暂停')}
+        aria-label={t('再生', 'Play slideshow', '播放')}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path class="play" d="M4 2l10 6L4 14Z" />
+          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+        </svg>
+      </button>
       <span id="current">01</span>
       <span class="track"></span>
-      <span>03</span>
+      <span>0{slides.length}</span>
     </div>
-    <a class="scroll" href="#signature">
-      Scroll <span></span>
+    <a class="scroll" href="#worlds">
+      {t('体験を見る', 'Scroll', '浏览体验')}
+      <span></span>
     </a>
-    <div class="caption" aria-live="polite">
-      {slides.map(([image, label], i) => (
-        <span hidden={i !== 0} title={items.find((item) => item.image === image)?.alt}>
-          {label}
-        </span>
+    <div class="caption" aria-live="off">
+      {slides.map((item, i) => (
+        <a hidden={i !== 0} href={url(lang, 'experiences/' + item.slug)} aria-label={item.label}>
+          {item.name}
+        </a>
       ))}
     </div>
   </div>
 </section>
+<nav id="worlds" class="worlds wrap" aria-label={t('体験を選ぶ', 'Explore experiences', '选择体验')}>
+  {primary.map((item) => (
+    <a href={url(lang, 'experiences/' + item.slug)}>
+      <Art image={item.image} sizes="72px" />
+      <span>{lang === 'ja' ? shortNames[item.slug] : item.label}</span>
+    </a>
+  ))}
+</nav>
 <script>
-  const slides = document.querySelectorAll('.slide')
-  const captions = document.querySelectorAll<HTMLElement>('.caption span')
-  let index = 0
-  function change(direction: number) {
-    index = (index + direction + slides.length) % slides.length
-    slides.forEach((item, i) => {
-      item.classList.toggle('active', i === index)
-      captions[i].hidden = i !== index
+  const hero = document.querySelector<HTMLElement>('.hero')
+  if (hero) {
+    const slides = hero.querySelectorAll('.slide')
+    const captions = hero.querySelectorAll<HTMLElement>('.caption a')
+    const button = hero.querySelector<HTMLButtonElement>('.playback')!
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const caption = hero.querySelector('.caption')!
+    let index = 0
+    let running = !motion.matches
+    let timer: number | undefined
+    let visible = true
+    function schedule() {
+      clearTimeout(timer)
+      if (running && visible && !document.hidden) timer = window.setTimeout(() => advance(1), 8000)
+    }
+    function play(enabled: boolean) {
+      running = enabled
+      button.classList.toggle('playing', enabled)
+      button.setAttribute('aria-label', (enabled ? button.dataset.pause : button.dataset.play)!)
+      caption.setAttribute('aria-live', enabled ? 'off' : 'polite')
+      schedule()
+    }
+    function advance(step: number, manual = false) {
+      if (manual) play(false)
+      index = (index + step + slides.length) % slides.length
+      slides.forEach((item, i) => {
+        item.classList.toggle('active', i === index)
+        captions[i].hidden = i !== index
+      })
+      hero!.querySelector('#current')!.textContent = String(index + 1).padStart(2, '0')
+      hero!.querySelector<HTMLElement>('.track')!.style.setProperty('--offset', index * 100 + '%')
+      schedule()
+    }
+    button.onclick = () => play(!running)
+    hero.querySelector<HTMLButtonElement>('.prev')!.onclick = () => advance(-1, true)
+    hero.querySelector<HTMLButtonElement>('.next')!.onclick = () => advance(1, true)
+    hero.addEventListener('focusin', (e) => {
+      if (e.target !== button) play(false)
     })
-    document.querySelector('#current')!.textContent = String(index + 1).padStart(2, '0')
-    document.querySelector<HTMLElement>('.track')!.style.setProperty('--offset', index * 100 + '%')
+    hero.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        advance(e.key === 'ArrowRight' ? 1 : -1, true)
+      } else if (e.key === ' ' && e.target === hero) {
+        e.preventDefault()
+        play(!running)
+      }
+    })
+    let start: Touch | undefined
+    hero.addEventListener(
+      'touchstart',
+      (e) => {
+        start = e.touches.length === 1 ? e.touches[0] : undefined
+      },
+      { passive: true },
+    )
+    hero.addEventListener('touchcancel', () => {
+      start = undefined
+    })
+    hero.addEventListener(
+      'touchend',
+      (e) => {
+        if (!start) return
+        const dx = e.changedTouches[0].clientX - start.clientX
+        const dy = e.changedTouches[0].clientY - start.clientY
+        start = undefined
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(dx < 0 ? 1 : -1, true)
+      },
+      { passive: true },
+    )
+    motion.addEventListener('change', () => play(false))
+    document.addEventListener('visibilitychange', schedule)
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      schedule()
+    }).observe(hero)
+    play(running)
   }
-  document.querySelector('.prev')?.addEventListener('click', () => change(-1))
-  document.querySelector('.next')?.addEventListener('click', () => change(1))
 </script>

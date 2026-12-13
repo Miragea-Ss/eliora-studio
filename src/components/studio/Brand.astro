@@ -1,0 +1,21 @@
+---
+import { url, type Lang } from '../../data/studio'
+const { lang } = Astro.props as { lang: Lang }
+---
+
+<a class="identity" href={url(lang)} aria-label="ELIORA STUDIO">
+  <span class="brand-moon-orb brand-moon-orb--eliora brand-moon-orb--strong" aria-hidden="true">
+    <span class="moon-glow"></span>
+    <img
+      class="brand-moon-logo"
+      src="/assets/brand/eliora-logo-256.webp"
+      alt=""
+      width="256"
+      height="256"
+      decoding="async"
+    />
+  </span>
+  <span class="brand">
+    ELIORA<span>Studio</span>
+  </span>
+</a>

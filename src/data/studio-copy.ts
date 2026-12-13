@@ -20,14 +20,14 @@ export function copy(lang: Lang) {
       'ai-disclosure': t('AI生成作品について', 'AI Disclosure', 'AI 创作说明'),
     } as Record<string, string>,
     intro: t(
-      'あなたの写真と、叶えたい物語から。婚礼写真、ポートレート、短編映画を、一人ひとりに合わせてAIで制作するスタジオです。',
-      'Your photographs and a story you’d like to tell are the starting point for a wedding portrait, a travel album or a short film made with AI.',
-      '从你的照片和心愿出发，借助 AI 为你定制婚纱照、肖像、旅行相册或短片。',
+      'お一人で、家族と、ふたりで。あなたの写真をもとに、憧れの旅や人生の節目を、AIを使った肖像作品や短編映画に仕立てます。',
+      'A portrait of yourself, a journey for two or a film spanning three generations. We use your photos and AI to turn a moment you remember or imagine into art.',
+      '为自己、为伴侣，也为一家人。我们以您的照片为起点，借助 AI 将向往的旅行和人生的重要时刻创作成肖像与短片。',
     ),
     note: t(
-      '表示価格は目安です。現在はご相談のみ承り、ご予約・決済は受け付けていません。',
-      'Prices are estimates in Japanese yen. We welcome enquiries only. Booking and payment are closed.',
-      '以下为日元参考价。目前仅接受咨询，暂不接受预订或付款。',
+      '地域ごとの参考価格です。現在はご相談のみ承り、ご予約・決済は受け付けていません。',
+      'These are regional price estimates. We welcome enquiries only and do not take bookings or payments.',
+      '所示为不同市场的参考价格。目前仅接受咨询，暂不接受预订或付款。',
     ),
     sample: t(
       '掲載画像はAIで描いたイメージです。お客様の制作事例ではありません。',
@@ -95,6 +95,31 @@ export function copy(lang: Lang) {
       ],
     ],
     faq: [
+      [
+        t(
+          '一人でも、家族でも相談できますか？',
+          'Can I commission something for myself or my family?',
+          '个人或家庭可以咨询吗？',
+        ),
+        t(
+          'はい。お一人のポートレートから、親子三世代の記念写真、おふたりの旅を描く映画まで、どなたと何を残したいかお聞かせください。',
+          'Yes. You might choose a solo portrait, a family picture spanning three generations or a film about a journey together. Tell us who and what you’d like to remember.',
+          '当然可以。无论是个人肖像、三代人的全家福，还是两人的旅行短片，都欢迎分享您的想法。',
+        ),
+      ],
+      [
+        t(
+          '通貨を変えると価格はどうなりますか？',
+          'How are prices in different currencies set?',
+          '不同币种的价格如何确定？',
+        ),
+        t(
+          '通貨を選ぶと、その市場向けに設定した参考価格を表示します。為替レートによる換算は行いません。税金の扱い、決済通貨、最終金額は未確定です。',
+          'Choose a currency to see the estimate for that market. Prices are set independently of exchange rates. Taxes, billing currency and final totals have yet to be confirmed.',
+          '选择币种后将显示该市场的参考价格，各市场独立定价，不按汇率换算。税费、结算币种和最终金额尚未确定。',
+        ),
+      ],
+
       [
         t('写真は最初から必要ですか？', 'Do I need photos for a consultation?', '初次咨询需要照片吗？'),
         t(

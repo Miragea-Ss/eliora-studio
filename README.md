@@ -13,6 +13,6 @@ Eliora-only static site (Astro). Extracted from the Miragea site; Miragea stays 
 
 Use Node 24. Run `npm ci`, `npm run build`, `node scripts/check-site.mjs` and `npm run preview` before release. Revert the release commit on main and push normally to roll back.
 
-- Edit prices, plan status (consult, soon, hidden), descriptions and media keys in `src/data/studio.ts`. Other localized copy is in `src/data/studio-copy.ts`. Consultations prepare a local email draft. No photo upload or checkout.
-- Replace the AI concept images in `src/assets/studio/` using rights-cleared WebP files. Use a 2:1 landscape with the couple on the right for lake-como and 4:5 for portraits. Check the hero captions in `src/components/studio/Hero.astro`, localized alt text, AI disclosures and `public/media/cover.jpg` before release.
+- Edit independent market estimates in `src/data/pricing.ts`. Edit plan status (consult, soon, hidden), descriptions and media keys in `src/data/studio.ts`. Other localized copy is in `src/data/studio-copy.ts`. Consultations prepare a local email draft. No photo upload or checkout.
+- Replace the AI concept images in `src/assets/studio/` using rights-cleared WebP files. Use a 2:1 landscape with the couple on the right for lake-como and 4:5 for portraits. Check the hero captions in `src/components/studio/Hero.astro`, localized alt text, AI disclosures and `public/media/experiences.jpg` (regenerate with `node scripts/social-card.mjs`) before release.
 - To publish a film, place approved files in `public/media/` and add a film object to the relevant experience. Use site-relative URLs for mp4, optional webm, poster and localized VTT captions. Never commit client source photos or enquiries.

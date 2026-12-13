@@ -1,6 +1,8 @@
 ---
 import { languages, localize, url, type Lang } from '../data/studio'
 import { copy } from '../data/studio-copy'
+import Brand from '../components/studio/Brand.astro'
+import { currencies, marketFor } from '../data/pricing'
 import '../styles/studio.css'
 interface Props {
   lang: Lang
@@ -13,22 +15,32 @@ const t = localize(lang)
 const { pages } = copy(lang)
 const nav = ['experiences', 'gallery', 'how-it-works', 'pricing', 'about']
 const full = (l: Lang) => new URL(url(l, path), Astro.site).href
-const cover = new URL('/media/cover.jpg', Astro.site)
+const { locale, currency } = marketFor(lang)
+const cover = new URL('/media/experiences.jpg', Astro.site)
 const languageName = { ja: '日本語', en: 'English', zh: '中文' }
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111116" />
     <title>{title} | ELIORA STUDIO</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/star.svg" />
+    <link rel="icon" type="image/webp" href="/assets/brand/eliora-logo-256.webp" />
+    <link rel="stylesheet" href="/assets/brand/brand-glow.css" />
+    <meta
+      property="og:image:alt"
+      content={t(
+        'エリオラのポートレート、記念日、宇宙の旅',
+        'Eliora portraits, celebrations and journeys into space',
+        'Eliora 肖像、纪念日与太空之旅',
+      )}
+    />
     <link rel="canonical" href={full(lang)} />
     {languages.map((l) => (
-      <link rel="alternate" hreflang={l} href={full(l)} />
+      <link rel="alternate" hreflang={marketFor(l).locale} href={full(l)} />
     ))}
     <link rel="alternate" hreflang="x-default" href={full('ja')} />
     <meta property="og:type" content="website" />
@@ -63,9 +75,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     </a>
     <header>
       <div class="mast wrap">
-        <a class="brand" href={url(lang)}>
-          ELIORA<span>Studio</span>
-        </a>
+        <Brand {lang} />
         <nav id="navigation" aria-label={t('メイン', 'Main', '主导航')}>
           {[...nav, 'faq', 'contact'].map((n, i) => (
             <a
@@ -104,6 +114,22 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
               ))}
             </div>
           </details>
+          <div class="money">
+            <select
+              id="currency"
+              aria-label={t('表示通貨', 'Display currency', '显示币种')}
+              data-default={currency}
+            >
+              <option value="auto" selected>
+                {t('言語に合わせる', 'Match language', '随语言切换')} ({currency})
+              </option>
+              {currencies.map((c) => (
+                <option value={c}>{c}</option>
+              ))}
+            </select>
+            <span aria-hidden="true">{currency}</span>
+            <i></i>
+          </div>
           <a class="outline" href={url(lang, 'contact')}>
             {pages.contact}
           </a>
@@ -126,9 +152,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
       <div class="wrap">
         <div class="footGrid">
           <div>
-            <a class="brand" href={url(lang)}>
-              ELIORA<span>Studio</span>
-            </a>
+            <Brand {lang} />
             <p>Your Dreams. Your Beauty. Your Universe.</p>
           </div>
           <div>
@@ -145,7 +169,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
             </a>
           </div>
           <div>
-            <a href={'/archive/?lang=' + lang}>Technology Archive</a>
+            <a href={'/archive/?lang=' + lang}>{t('技術アーカイブ', 'Technology Archive', '技术档案')}</a>
             <a href="https://miragea-ss.github.io/">Miragea ↗</a>
             <a href="https://x.com/Miragea_S">X · @Miragea_S ↗</a>
           </div>
@@ -185,12 +209,42 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
           ;(menu as HTMLElement).focus()
         }
       })
-      const selected = new URLSearchParams(location.search).get('experience')
-      if (selected && location.pathname.endsWith('/contact/')) {
-        document
-          .querySelectorAll<HTMLAnchorElement>('[data-switch]')
-          .forEach((a) => (a.search = new URLSearchParams({ experience: selected }).toString()))
+    </script>
+    <script>
+      import { currencies } from '../data/pricing'
+      const selector = document.querySelector<HTMLSelectElement>('#currency')!
+      const key = 'eliora.currency'
+      function render(value: string | null) {
+        const explicit = currencies.find((c) => c === value)
+        const code = explicit || selector.dataset.default!
+        selector.value = explicit || 'auto'
+        selector.nextElementSibling!.textContent = code
+        document.querySelectorAll<HTMLElement>('[data-price]').forEach((node) => {
+          node.textContent = node.dataset[code.toLowerCase()]!
+        })
+        document.dispatchEvent(new Event('studio:currency'))
       }
+      function restore() {
+        let stored = null
+        try {
+          stored = localStorage.getItem(key)
+        } catch {}
+        render(stored)
+      }
+      selector.addEventListener('change', () => {
+        try {
+          if (selector.value === 'auto') localStorage.removeItem(key)
+          else localStorage.setItem(key, selector.value)
+        } catch {}
+        render(selector.value)
+      })
+      window.addEventListener('storage', (e) => {
+        if (e.key === key) restore()
+      })
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) restore()
+      })
+      restore()
     </script>
   </body>
 </html>
