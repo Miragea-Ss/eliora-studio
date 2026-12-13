@@ -170,7 +170,9 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
           </div>
           <div>
             <a href={'/archive/?lang=' + lang}>{t('技術アーカイブ', 'Technology Archive', '技术档案')}</a>
-            <a href="https://miragea-ss.github.io/">Miragea ↗</a>
+            <a href={`https://miragea-ss.github.io/${lang}/`}>
+              Miragea · {t('創造の原点', 'The Origin of Creation', '创作之源')} ↗
+            </a>
             <a href="https://x.com/Miragea_S">X · @Miragea_S ↗</a>
           </div>
         </div>
