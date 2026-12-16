@@ -3,6 +3,9 @@ import Studio from '../site-layouts/Studio.astro'
 import { catalog, localize, languages, paths, url, email, type Lang } from '../data/studio'
 import { copy } from '../data/studio-copy'
 import Price from '../components/studio/Price.astro'
+import Artwork from '../components/studio/Artwork.astro'
+import Gallery from '../components/studio/Gallery.astro'
+import { exhibitions } from '../data/artwork'
 import Hero from '../components/studio/Hero.astro'
 import Art from '../components/studio/Art.astro'
 import Arrow from '../components/studio/Arrow.astro'
@@ -50,7 +53,8 @@ const description =
     } as Record<string, string>
   )[path] ||
   intro
-const gallery = home ? [bespoke, bySlug['life-anniversary'], bySlug['beyond-reality']] : items
+const exhibition = exhibitions[lang]
+const cover = (slug: string) => exhibition.covers[slug as keyof typeof exhibition.covers]
 const status = (s: string) =>
   s === 'soon' ? t('準備中', 'Coming soon', '筹备中') : t('相談受付中', 'Enquiries only', '接受咨询')
 const consult = (slug: string) => link('contact') + '?experience=' + slug
@@ -70,7 +74,11 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   )}
   {detail && (
     <article class="wrap feature detail">
-      <Art image={detail.image} alt={detail.alt} eager sizes="(max-width: 760px) 90vw, 45vw" />
+      {detail === bespoke ? (
+        <Art image={detail.image} alt={detail.alt} eager sizes="(max-width: 760px) 90vw, 45vw" />
+      ) : (
+        <Artwork {lang} id={cover(detail.slug)} eager sizes="(max-width: 760px) 90vw, 45vw" />
+      )}
       <div>
         <a class="eyebrow" href={link('experiences')}>
           {pages.experiences}
@@ -147,7 +155,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
             {list.map((item) => (
               <a class="edition" href={link('experiences/' + item.slug)}>
                 <div class="frame">
-                  <Art image={item.image} alt={item.alt} />
+                  <Artwork {lang} id={cover(item.slug)} />
                 </div>
                 <h3>
                   {item.name}
@@ -170,7 +178,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
         </section>
       ))}
       <a class="tradition" href={link('experiences/' + cultural.slug)}>
-        <Art image={cultural.image} alt={cultural.alt} sizes="90px" />
+        <Artwork {lang} id={cover(cultural.slug)} sizes="90px" />
         <div>
           <span class="eyebrow">Dream Wedding</span>
           <h3>
@@ -208,65 +216,25 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
     </section>
   )}
   {show('gallery') && (
-    <section class="block wrap gallery">
-      <div class="sectionHead">
-        <div>
-          <span class="eyebrow">{t('イメージギャラリー', 'Concept studies', '创意画廊')}</span>
-          <h2>Cinematic Gallery</h2>
-        </div>
-        {home && (
-          <a class="textLink" href={link('gallery')}>
-            {pages.gallery}
-            <Arrow />
-          </a>
-        )}
-      </div>
-      <div class="mosaic">
-        {gallery.map((item, i) => (
-          <button
-            class="light"
-            aria-label={item.alt}
-            data-title={item.label}
-            data-path={link('experiences/' + item.slug)}
-          >
-            <Art
-              image={item.image}
-              alt={item.alt}
-              sizes={i === 0 ? '90vw' : '(max-width: 700px) 45vw, 32vw'}
-            />
-            <span aria-hidden="true">+</span>
-          </button>
-        ))}
-      </div>
-      <dialog aria-label={pages.gallery}>
-        <button class="circle close" aria-label={t('閉じる', 'Close', '关闭')}>
-          ×
-        </button>
-        <div id="art"></div>
-        <a class="textLink" id="artLink"></a>
-      </dialog>
-      <p class="fine">{sample}</p>
-      {items.some((i) => i.film) ? (
-        items.map(
-          (i) =>
-            i.film && (
-              <video controls preload="none" poster={i.film.poster}>
-                {i.film.webm && <source src={i.film.webm} type="video/webm" />}
-                <source src={i.film.mp4} type="video/mp4" />
-                <track kind="captions" src={i.film.captions} srclang={lang} default />
-              </video>
-            ),
-        )
-      ) : (
-        <p class="fine">
-          {t('映像作品は現在準備中です。', 'Film previews are in preparation.', '影片正在筹备中。')}
-        </p>
-      )}
+    <section class="block wrap gallery" id="gallery">
+      <Gallery {lang} />
+      {items.some((i) => i.film)
+        ? items.map(
+            (i) =>
+              i.film && (
+                <video controls preload="none" poster={i.film.poster}>
+                  {i.film.webm && <source src={i.film.webm} type="video/webm" />}
+                  <source src={i.film.mp4} type="video/mp4" />
+                  <track kind="captions" src={i.film.captions} srclang={lang} default />
+                </video>
+              ),
+          )
+        : null}
     </section>
   )}
   {show('about') && (
     <section class="wrap block feature about">
-      <Art image="cinema" alt={bySlug['personal-cinema'].alt} sizes="(max-width:760px) 90vw, 40vw" />
+      <Artwork {lang} id={exhibition.background} sizes="(max-width:760px) 90vw, 40vw" />
       <div>
         <span class="eyebrow">{t('私たちのこだわり', 'About the studio', '关于工作室')}</span>
         <h2>The Eliora Difference</h2>
@@ -365,24 +333,3 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
     </section>
   )}
 </Studio>
-<script>
-  const viewer = document.querySelector('dialog')
-  if (viewer) {
-    const link = viewer.querySelector('a')!
-    document.querySelectorAll<HTMLButtonElement>('.light').forEach((button) => {
-      button.onclick = () => {
-        const image = button.querySelector('img')!.cloneNode() as HTMLImageElement
-        image.sizes = '95vw'
-        image.loading = 'eager'
-        viewer.querySelector('#art')!.replaceChildren(image)
-        link.href = button.dataset.path!
-        link.textContent = button.dataset.title + ' →'
-        viewer.showModal()
-      }
-    })
-    viewer.querySelector('button')!.onclick = () => viewer.close()
-    viewer.onclick = (e) => {
-      if (e.target === viewer) viewer.close()
-    }
-  }
-</script>

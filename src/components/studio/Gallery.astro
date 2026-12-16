@@ -1,0 +1,140 @@
+---
+import { catalog, localize, url, type Lang } from '../../data/studio'
+import { exhibitions, works } from '../../data/artwork'
+import Artwork from './Artwork.astro'
+
+const { lang } = Astro.props as { lang: Lang }
+const t = localize(lang)
+const { bySlug } = catalog(lang)
+const gallery = exhibitions[lang].gallery
+const categories = [
+  'dream-wedding',
+  'dream-honeymoon',
+  'luxury-portrait',
+  'life-anniversary',
+  'dream-travel',
+  'personal-cinema',
+  'beyond-reality',
+]
+---
+
+<span class="eyebrow">{t('オリジナル作品', 'Original art gallery', '原创画廊')}</span>
+<h2>The Art of Dreams</h2>
+<p class="fine">
+  {t(
+    'AIで描いた体験イメージです。現地撮影・お客様の事例ではありません。短編映画はイメージ静止画です。',
+    'AI art created to imagine each experience. No location shoots or customer projects are shown. Film concepts are presented as stills.',
+    '以下为 AI 创作的体验意象，非实地拍摄或客户案例。电影构思以静帧呈现。',
+  )}
+</p>
+<div class="filters">
+  <button data-cat="all" aria-pressed="true">
+    {t('すべての作品', 'All Creations', '全部作品')}
+  </button>
+  {categories.map((slug) => (
+    <button data-cat={slug} aria-pressed="false">
+      {bySlug[slug].label}
+    </button>
+  ))}
+</div>
+<div class="wall">
+  {gallery.map((id) => (
+    <button
+      class="piece"
+      data-group={works[id].slug}
+      data-path={url(lang, 'experiences/' + works[id].slug)}
+      aria-haspopup="dialog"
+    >
+      <span>
+        <Artwork {id} {lang} sizes="(max-width:600px) 93vw, (max-width:1000px) 43vw, 29vw" />
+      </span>
+      <b>{works[id].name[lang]}</b>
+      <small>{bySlug[works[id].slug].label}</small>
+    </button>
+  ))}
+</div>
+<dialog id="view" aria-labelledby="legend">
+  <button class="circle close" aria-label={t('閉じる', 'Close', '关闭')}>
+    ×
+  </button>
+  <div id="canvas"></div>
+  <div class="bar">
+    <button class="circle" aria-label={t('前の作品', 'Previous work', '上一幅')}>
+      ←
+    </button>
+    <a id="legend" aria-live="polite"></a>
+    <button class="circle" aria-label={t('次の作品', 'Next work', '下一幅')}>
+      →
+    </button>
+  </div>
+</dialog>
+<script>
+  const gallery = document.querySelector<HTMLElement>('#gallery')
+  if (gallery) {
+    const pieces = Array.from(gallery.querySelectorAll<HTMLButtonElement>('.piece'))
+    const filters = gallery.querySelectorAll<HTMLButtonElement>('[data-cat]')
+    const viewer = gallery.querySelector<HTMLDialogElement>('#view')!
+    const canvas = viewer.querySelector<HTMLElement>('#canvas')!
+    const legend = viewer.querySelector<HTMLAnchorElement>('#legend')!
+    let visible = pieces
+    let index = 0
+    let last: HTMLButtonElement
+    let start: Touch | undefined
+
+    filters.forEach((filter) => {
+      filter.onclick = () => {
+        filters.forEach((el) => el.setAttribute('aria-pressed', String(el === filter)))
+        const category = filter.dataset.cat
+        pieces.forEach((item) => {
+          item.hidden = category !== 'all' && item.dataset.group !== category
+        })
+        visible = pieces.filter((item) => !item.hidden)
+      }
+    })
+    function show(position: number) {
+      index = (position + visible.length) % visible.length
+      const item = visible[index]
+      const image = item.querySelector('img')!.cloneNode() as HTMLImageElement
+      image.sizes = '92vw'
+      image.loading = 'eager'
+      canvas.replaceChildren(image)
+      legend.textContent =
+        item.querySelector('b')!.textContent + '  ·  ' + (index + 1) + ' / ' + visible.length + ' ↗'
+      legend.href = item.dataset.path!
+    }
+    pieces.forEach((item) => {
+      item.onclick = () => {
+        last = item
+        show(visible.indexOf(item))
+        viewer.showModal()
+      }
+    })
+    viewer.querySelector<HTMLButtonElement>('.close')!.onclick = () => viewer.close()
+    viewer.querySelector<HTMLButtonElement>('.bar button')!.onclick = () => show(index - 1)
+    viewer.querySelector<HTMLButtonElement>('.bar button:last-child')!.onclick = () => show(index + 1)
+    viewer.onclose = () => last?.focus({ preventScroll: true })
+    viewer.onclick = (event) => {
+      if (event.target === viewer) viewer.close()
+    }
+    viewer.onkeydown = (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        show(index + (event.key === 'ArrowRight' ? 1 : -1))
+      }
+    }
+    canvas.ontouchstart = (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : undefined
+    }
+    canvas.ontouchcancel = () => {
+      start = undefined
+    }
+    canvas.ontouchend = (event) => {
+      if (!start) return
+      const touch = event.changedTouches[0]
+      const dx = touch.clientX - start.clientX
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(touch.clientY - start.clientY))
+        show(index + (dx < 0 ? 1 : -1))
+      start = undefined
+    }
+  }
+</script>

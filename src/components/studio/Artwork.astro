@@ -1,0 +1,30 @@
+---
+import type { Lang } from '../../data/studio'
+import { works, type Artwork } from '../../data/artwork'
+
+interface Props {
+  id: Artwork
+  lang: Lang
+  eager?: boolean
+  decorative?: boolean
+  sizes?: string
+}
+const { id, lang, eager = false, decorative = false, sizes = '(max-width: 700px) 46vw, 24vw' } = Astro.props
+const work = works[id]
+const file = (width: number) => '/media/art/' + id + '-' + width + '.webp'
+const [x, y] = work.focus
+---
+
+<img
+  src={file(540)}
+  srcset={work.widths.map((width) => file(width) + ' ' + width + 'w').join(', ')}
+  sizes={sizes}
+  width={work.width}
+  height={work.height}
+  alt={decorative ? '' : work.alt[lang]}
+  style={'--x:' + x + '%;--y:' + y + '%'}
+  data-work={id}
+  decoding="async"
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+/>

@@ -71,7 +71,17 @@ for (const file of pages) {
     assert.equal(html.match(/class="slide /g)?.length, 7, file)
     const strip = html.match(/<nav id="worlds"[^>]+>.*?<\/nav>/)[0]
     assert.equal(new Set(Array.from(strip.matchAll(/href="([^"]+)"/g), (m) => m[1])).size, 7, file)
-    assert.ok(html.includes('class="slide portrait active"'), file)
+    const active = html.match(
+      /<div class="slide [^"]*active"[^>]*><div class="mount"><img [^>]*src="([^"]+)"/,
+    )
+    assert.equal(active?.[1], '/media/art/' + ['P49', 'P502', 'P491'][market] + '-540.webp', file)
+  }
+  if (
+    ['index.html', 'en/index.html', 'zh/index.html'].includes(file) ||
+    file.endsWith('gallery/index.html')
+  ) {
+    assert.equal(html.match(/class="piece"/g)?.length, [16, 14, 14][market], file)
+    assert.equal(html.match(/data-cat="/g)?.length, 8, file)
   }
   if (file.endsWith('pricing/index.html')) {
     assert.deepEqual(

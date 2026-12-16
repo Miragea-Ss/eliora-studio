@@ -1,10 +1,11 @@
 ---
-import Art from './Art.astro'
+import Artwork from './Artwork.astro'
+import { works, exhibitions } from '../../data/artwork'
 import Arrow from './Arrow.astro'
 import { catalog, localize, url, type Lang } from '../../data/studio'
 const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
-const { primary } = catalog(lang)
+const { primary, bySlug } = catalog(lang)
 const shortNames: Record<string, string> = {
   'luxury-portrait': '肖像',
   'dream-travel': '旅',
@@ -14,10 +15,12 @@ const shortNames: Record<string, string> = {
   'dream-honeymoon': '新婚旅行',
   'beyond-reality': '幻想の世界',
 }
-const slides = primary.map((item) => ({
-  ...item,
-  heroImage: item.slug === 'dream-wedding' ? 'lake-como' : item.image,
-}))
+const exhibition = exhibitions[lang]
+const slides = exhibition.slides.map((id) => {
+  const work = works[id]
+  const ratio = work.width / work.height
+  return { id, item: bySlug[work.slug], shape: ratio >= 1.28 ? 'wide' : ratio < 0.9 ? 'tall' : 'square' }
+})
 ---
 
 <section
@@ -26,12 +29,11 @@ const slides = primary.map((item) => ({
   aria-roledescription={t('スライドショー', 'carousel', '轮播图')}
   aria-label={t('7つの体験', 'Seven experiences', '七种体验')}
 >
-  {slides.map(({ heroImage }, i) => (
-    <div class:list={['slide', heroImage, { active: i === 0 }]} aria-hidden="true">
-      <div class="ambience">
-        <Art image={heroImage} sizes="320px" />
+  {slides.map(({ id, shape }, i) => (
+    <div class:list={['slide', 'panel', shape, { active: i === 0 }]} aria-hidden="true">
+      <div class="mount">
+        <Artwork {id} {lang} sizes="(max-width:760px) 100vw, min(56vw, 1020px)" eager={i === 0} />
       </div>
-      <Art image={heroImage} hero eager={!i} />
     </div>
   ))}
   <div class="heroText wrap">
@@ -95,8 +97,12 @@ const slides = primary.map((item) => ({
       <span></span>
     </a>
     <div class="caption" aria-live="off">
-      {slides.map((item, i) => (
-        <a hidden={i !== 0} href={url(lang, 'experiences/' + item.slug)} aria-label={item.label}>
+      {slides.map(({ item, id }, i) => (
+        <a
+          hidden={i !== 0}
+          href={url(lang, 'experiences/' + item.slug)}
+          aria-label={item.label + ' · ' + works[id].name[lang]}
+        >
           {item.name}
         </a>
       ))}
@@ -106,7 +112,12 @@ const slides = primary.map((item) => ({
 <nav id="worlds" class="worlds wrap" aria-label={t('体験を選ぶ', 'Explore experiences', '选择体验')}>
   {primary.map((item) => (
     <a href={url(lang, 'experiences/' + item.slug)}>
-      <Art image={item.image} sizes="72px" />
+      <Artwork
+        {lang}
+        id={exhibition.covers[item.slug as keyof typeof exhibition.covers]}
+        sizes="72px"
+        decorative
+      />
       <span>{lang === 'ja' ? shortNames[item.slug] : item.label}</span>
     </a>
   ))}
@@ -120,7 +131,7 @@ const slides = primary.map((item) => ({
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const caption = hero.querySelector('.caption')!
     let index = 0
-    let running = !motion.matches
+    let running = false
     let timer: number | undefined
     let visible = true
     function schedule() {
