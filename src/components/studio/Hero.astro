@@ -63,8 +63,8 @@ const slides = exhibition.slides.map((id) => {
         {t('体験を探す', 'Explore Experiences', '探索体验')}
         <Arrow />
       </a>
-      <a class="textLink" href={url(lang, 'contact')}>
-        {t('夢を相談する', 'Create Your Dream', '咨询创意')}
+      <a class="textLink" href={lang === 'ja' ? '/dream-portrait/' : url(lang, 'contact')}>
+        {t('Dream Portrait を見る', 'Create Your Dream', '咨询创意')}
         <Arrow />
       </a>
     </div>

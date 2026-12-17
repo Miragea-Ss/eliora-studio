@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import assert from 'node:assert/strict'
 
-const root = 'dist'
+const root = process.argv[2] || 'dist'
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const base = 'https://eliora-studio.com'
 const errors = []
@@ -12,6 +12,43 @@ const siteMap = Array.from(read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g),
 const studio = pages.filter((f) => read(f).includes('id="currency"'))
 assert.equal(read('CNAME').trim(), 'eliora-studio.com')
 assert.equal(studio.length, 60)
+const sale = read('dream-portrait/index.html')
+assert.ok(siteMap.includes(base + '/dream-portrait/'))
+assert.ok(
+  sale.includes('lang="ja-JP"') && sale.includes('rel="canonical" href="' + base + '/dream-portrait/"'),
+)
+assert.ok(sale.includes('Content-Security-Policy') && sale.includes('script-src'))
+assert.doesNotMatch(
+  sale,
+  /<script(?![^>]*\bsrc=)|\.\.\/site\/|noindex|確認版|example\.com|file:|テスト台帳|indexedDB|type="file"|sk_live_|sk_test_/i,
+)
+assert.ok(sale.includes('Google ドライブ') && sale.includes('お客様の制作事例ではありません'))
+assert.ok(sale.includes('id="purchase"') && sale.includes('4,980円'))
+assert.doesNotMatch(
+  sale,
+  /OfflineVerificationOnly|STRIPE_PAYMENT_LINK_DREAM_PORTRAIT|buy\.stripe\.com\/test_/i,
+)
+assert.match(sale, /<input[^>]*type="checkbox"[^>]*required/)
+assert.ok(sale.includes('利用規約、制作・返金条件') && sale.includes('決済画面に表示される方法'))
+const acceptingOrders = read('pricing/index.html').includes('先着3名・受付中')
+if (process.env.PORTRAIT_SALE_STATE) {
+  assert.equal(acceptingOrders, process.env.PORTRAIT_SALE_STATE === 'open')
+}
+if (acceptingOrders) {
+  assert.match(sale, /data-link="https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+"/)
+  assert.ok(sale.includes('このスタイルで注文へ') && !sale.includes('決済はできません'))
+  assert.doesNotMatch(sale, /type="submit"[^>]*disabled/)
+} else {
+  assert.doesNotMatch(sale, /data-link=|buy\.stripe\.com/)
+  assert.match(sale, /type="submit"[^>]*disabled/)
+}
+assert.doesNotMatch(read('contact/index.html'), /<option value="(luxury-portrait|dream-travel)"/)
+assert.ok(sale.includes('https://x.com/eliora_studio') && !sale.includes('x.com/Miragea_S'))
+assert.ok(sale.includes('https://miragea-ss.github.io/ja/'))
+for (const ref of ['/privacy/', '/terms/', '/ai-disclosure/', '/legal/tokusho/'])
+  assert.ok(sale.includes('href="' + ref + '"'))
+assert.ok(!files.some((f) => f.startsWith('checks/') || f.endsWith('.xlsx') || f.endsWith('/review.js')))
+assert.equal(sale.match(/data-id="/g)?.length, 5)
 assert.equal(new Set(siteMap).size, siteMap.length)
 assert.ok(!siteMap.some((url) => url.includes('/dl/')))
 let count = 0

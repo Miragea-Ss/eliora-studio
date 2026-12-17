@@ -5,7 +5,7 @@ export const localize = (lang: Lang) => (ja: string, en: string, zh: string) => 
 export const url = (lang: Lang, path = '') =>
   (lang === 'ja' ? '/' : '/' + lang + '/') + (path ? path + '/' : '')
 export const email = 'eliora-studio@outlook.com'
-export type Status = 'consult' | 'soon' | 'hidden'
+export type Status = 'consult' | 'soon' | 'hidden' | 'direct'
 export type Plan = {
   name: string
   content: string
@@ -32,13 +32,13 @@ export function catalog(lang: Lang) {
       name: t('ドリームポートレート', 'Dream Portrait', '梦幻肖像'),
       content: t('厳選画像5枚', '5 selected portraits', '精选肖像 5 张'),
       price: prices.portrait,
-      status: 'consult',
+      status: 'direct',
     },
     travel: {
       name: t('憧れの旅', 'Dream Travel', '梦想旅行'),
       content: t('3ロケーション・画像15枚', '15 images across 3 locations', '3 个地点，15 张图片'),
       price: prices.travel,
-      status: 'consult',
+      status: lang === 'ja' ? 'soon' : 'consult',
     },
     wedding: {
       name: t('夢のウェディング', 'Dream Wedding', '梦幻婚礼'),
@@ -132,7 +132,7 @@ export function catalog(lang: Lang) {
         '佩戴珍珠耳环、身着金色刺绣礼服的女性',
       ),
       copy: t(
-        'いつもの横顔に、真珠の光をひとすじ。残したい表情や好きな色を伺い、メイク、ジュエリー、背景の質感を一緒に選びます。',
+          '雪明かりに目を閉じる一瞬も、舞踏会の灯りに振り向く姿も。Dream Portraitでは、好きな作例をひとつ選び、あなたらしい表情を5枚の肖像に残せます。',
         'A glint of pearl against your cheek. Start with the expression you love and a favourite colour, then choose makeup, jewellery and textures together.',
         '珍珠的微光映在脸颊。以你喜欢的神情和色彩为起点，一起选择妆容、珠宝和背景质感。',
       ),

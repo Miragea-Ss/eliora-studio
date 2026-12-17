@@ -10,6 +10,7 @@ import Hero from '../components/studio/Hero.astro'
 import Art from '../components/studio/Art.astro'
 import Arrow from '../components/studio/Arrow.astro'
 import Contact from '../components/studio/Contact.astro'
+import { sale, saleLabel } from '../data/portrait'
 export function getStaticPaths() {
   return languages.flatMap((lang) =>
     paths.map((path) => ({
@@ -26,6 +27,13 @@ const link = (p: string) => url(lang, p)
 const home = path === ''
 const show = (p: string) => home || path === p
 const detail = items.find((i) => 'experiences/' + i.slug === path)
+const portrait = detail?.slug === 'luxury-portrait'
+const travelPending = lang === 'ja' && detail?.slug === 'dream-travel' && plans.travel.status === 'soon'
+const purchaseLabel = t(
+  'Dream Portrait の作例と注文条件',
+  'Dream Portrait · Japan only (Japanese)',
+  '梦幻肖像 · 仅限日本地区（日文）',
+)
 const sections = [
   ['Signature Experiences', t('シグネチャー体験', 'Our collection', '精选体验'), primary.slice(0, 4)],
   [
@@ -55,8 +63,12 @@ const description =
   intro
 const exhibition = exhibitions[lang]
 const cover = (slug: string) => exhibition.covers[slug as keyof typeof exhibition.covers]
-const status = (s: string) =>
-  s === 'soon' ? t('準備中', 'Coming soon', '筹备中') : t('相談受付中', 'Enquiries only', '接受咨询')
+const status = (id: string) =>
+  id === 'portrait'
+    ? saleLabel(lang)
+    : plans[id].status === 'soon'
+      ? t('準備中', 'Coming soon', '筹备中')
+      : t('相談受付中', 'Enquiries only', '接受咨询')
 const consult = (slug: string) => link('contact') + '?experience=' + slug
 ---
 
@@ -119,14 +131,17 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
             <p class="quote">
               {plans[id].name} · <Price plan={plans[id]} lang={lang} />
               <br />
-              {plans[id].content} · {status(plans[id].status)}
+              {plans[id].content} · {status(id)}
             </p>
           ))}
         <p class="fine">
-          {note} {sample}
+          {portrait && note} {sample}
         </p>
-        <a class="button" href={consult(detail.slug)}>
-          {pages.contact}
+        <a
+          class="button"
+          href={portrait ? sale.path : travelPending ? link('pricing') : consult(detail.slug)}
+        >
+          {portrait ? purchaseLabel : travelPending ? '受付予定を見る' : pages.contact}
           <Arrow />
         </a>
         <a class="back" href={link('pricing')}>
@@ -164,7 +179,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                 <p>{item.title}</p>
                 {plans[item.plans[0]] && (
                   <span>
-                    <Price plan={plans[item.plans[0]]} lang={lang} /> · {status(plans[item.plans[0]].status)}
+                    <Price plan={plans[item.plans[0]]} lang={lang} /> · {status(item.plans[0])}
                   </span>
                 )}
               </a>
@@ -203,6 +218,12 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
       <div class="wrap">
         <span class="eyebrow">{t('制作の流れ', 'From idea to artwork', '制作流程')}</span>
         {home ? <h2>How It Works</h2> : <h1>How It Works</h1>}
+        {path === 'how-it-works' && (
+          <a class="textLink" href={sale.path}>
+            {purchaseLabel}
+            <Arrow />
+          </a>
+        )}
         <ol>
           {steps.map(([name, body], i) => (
             <li>
@@ -251,9 +272,13 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   {show('pricing') && (
     <section class="wrap block split">
       <div>
-        <span class="eyebrow">{t('参考料金', 'Guide prices', '参考价格')}</span>
+        <span class="eyebrow">{t('料金のご案内', 'Guide prices', '参考价格')}</span>
         {home ? <h2>Pricing</h2> : <h1>Pricing</h1>}
         <p>{note}</p>
+        <a class="textLink" href={sale.path}>
+          {purchaseLabel}
+          <Arrow />
+        </a>
         {home && (
           <a class="textLink" href={link('pricing')}>
             {t('すべての料金を見る', 'View all pricing', '查看全部价格')}
@@ -262,6 +287,19 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
         )}
       </div>
       <div>
+        {lang === 'ja' && !home && (
+          <details class="question">
+            <summary>国内プランの注文方法と受付予定</summary>
+            <p>
+              Dream Portrait（{sale.status}
+              ）と「憧れの旅」（準備中）は、受付開始後に事前相談なしでお支払いいただくプランです。
+            </p>
+            <p>
+              ウェディング、ハネムーン、短編映画は現在ご相談のみ。販売開始後は、そのまま注文するか、先に相談するかをお選びいただけます。
+            </p>
+            <p>オーダーメイド作品は、まずご希望を伺い、内容とお見積もりをお伝えします。</p>
+          </details>
+        )}
         {Object.entries(plans)
           .slice(0, home ? 4 : undefined)
           .map(([id, plan]) => (
@@ -274,10 +312,12 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                 <b>
                   <Price plan={plan} lang={lang} />
                 </b>
-                {plan.status === 'soon' ? (
-                  <small>{status(plan.status)}</small>
+                {plan.status === 'direct' ? (
+                  <a href={sale.path}>{status(id)} ↗</a>
+                ) : plan.status === 'soon' ? (
+                  <small>{status(id)}</small>
                 ) : (
-                  <a href={consult(items.find((i) => i.plans.includes(id))!.slug)}>{status(plan.status)} ↗</a>
+                  <a href={consult(items.find((i) => i.plans.includes(id))!.slug)}>{status(id)} ↗</a>
                 )}
               </div>
             </div>
@@ -303,11 +343,22 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   )}
   {path === 'contact' && (
     <div class="wrap">
+      {lang === 'ja' && (
+        <p>
+          Dream Portrait
+          と「憧れの旅」（準備中）は事前相談不要です。ウェディング、ハネムーン、短編映画は、こちらで先にご相談いただけます。オーダーメイド作品はご相談から承ります。
+        </p>
+      )}
+      <a class="button" href={sale.path}>
+        {purchaseLabel}
+        <Arrow />
+      </a>
       <Contact {lang} />
     </div>
   )}
   {policy[path] && (
     <article class="wrap policy">
+      <a href={sale.path}>{purchaseLabel}</a>
       {policy[path].map((p) => (
         <p>{p}</p>
       ))}

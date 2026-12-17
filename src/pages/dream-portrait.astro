@@ -1,0 +1,865 @@
+---
+import Studio from '../site-layouts/Studio.astro'
+import { email } from '../data/studio'
+import { copy } from '../data/studio-copy'
+import { sale, styles, conditions as c } from '../data/portrait'
+const first = styles[0]
+const steps = [
+  [
+    '好きな作例を選ぶ',
+    '5つのスタイルからひとつを選択。ご注文内容を確認し、Stripeで同じスタイルを選んでお支払いください。',
+  ],
+  ['写真を2〜3枚送る', c.photos],
+  [
+    '最初の1枚を確認する',
+    '写真確認後、3営業日以内に初稿をご案内します。明るさ・色味・切り取りを一度にまとめて無料で調整できます。',
+  ],
+  [
+    '5枚を受け取る',
+    '初稿承認後、2営業日以内に全5枚をお届けします。14日以内にダウンロードしてお手元に保存してください。',
+  ],
+]
+const faq = [
+  [
+    'どんな写真を用意すればいいですか？',
+    '日本国内にお住まいの18歳以上のご本人が対象です。自然光でお顔がよく見える正面と斜めの写真をご用意ください。集合写真や加工の強い写真、使用許可のない写真はお受けできません。写真の再提出が難しく制作できない場合は全額返金します。',
+  ],
+  [
+    '仕上がりと利用範囲は？',
+    c.item + ' AIと手作業で仕上げるため、顔立ちや細部の完全な再現は保証できません。',
+  ],
+  ['修正や納期について教えてください。', c.timing + ' ' + c.revision],
+  [
+    '途中でキャンセルできますか？',
+    c.refund + ' お申し出は決済時のメールアドレスから下記窓口へご連絡ください。',
+  ],
+  [
+    '写真やメールアドレスはどう扱われますか？',
+    '決済時のメールアドレスは受注連絡と納品に使います。写真の提出と納品にはご本人に限定した別々のGoogle ドライブのフォルダを使用します。' +
+      c.privacy,
+  ],
+]
+---
+
+<Studio
+  lang="ja"
+  path="dream-portrait"
+  title="Dream Portrait｜写真からつくる5枚のAIポートレート"
+  description="あなたの写真から、映画のような5枚の肖像を。5つのスタイルから選べる、Eliora Studioのデジタル受注制作。総額4,980円、初稿の調整1回込み。日本国内の成人ご本人向け。"
+>
+  <div class="dp">
+    <section class="showcase" aria-label="Dream Portrait">
+      <div class="stage">
+        <img
+          id="mainPortrait"
+          src={first.src}
+          width={first.width}
+          height={first.height}
+          alt={first.alt}
+          fetchpriority="high"
+          srcset={first.srcset}
+          sizes="(max-width:760px) 100vw, 79vw"
+        />
+      </div>
+      <div class="wrap lead">
+        <a class="kicker" href="/experiences/luxury-portrait/">
+          Luxury Portrait
+        </a>
+        <h1>
+          Dream
+          <br />
+          <em>Portrait</em>
+        </h1>
+        <p class="tag">まだ知らない、私に出会う。</p>
+        <p>
+          あなたの写真から、映画のような肖像を。
+          <br />
+          ひとつの世界で、表情の違う5枚を仕立てます。
+        </p>
+        <div class="cost">
+          <strong>¥{sale.amount.slice(0, -1)}</strong>
+          <span>5枚セット・総額</span>
+          <span>初回3名限定</span>
+        </div>
+        <button class="go" data-order disabled={sale.closed}>
+          {sale.closed ? sale.status : sale.open ? 'このスタイルで注文へ' : 'このスタイルで注文内容を見る'}
+        </button>
+        <p class="hint">{!sale.open && sale.status + '　/　'}事前相談不要　/　初稿の調整1回無料</p>
+      </div>
+      <div class="wrap rail">
+        <div class="picker">
+          <div class="line">
+            <span>スタイルを選ぶ</span>
+            <span id="number">01 / 05</span>
+          </div>
+          <div class="thumbs" role="group" aria-label="作例を選択">
+            {styles.map((s, i) => (
+              <button
+                data-id={s.id}
+                data-title={s.title}
+                data-name={s.name}
+                data-img={s.src}
+                data-images={s.srcset}
+                data-w={s.width}
+                data-h={s.height}
+                data-focus={s.x + '% ' + s.y + '%'}
+                data-alt={s.alt}
+                aria-label={s.name}
+                aria-pressed={i === 0}
+              >
+                <img
+                  src={s.thumb}
+                  width={s.width}
+                  height={s.height}
+                  alt=""
+                  style={'object-position:' + s.x + '% ' + s.y + '%'}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="legend">
+          <div aria-live="polite">
+            <em id="styleTitle">{first.title}</em>
+            <p id="styleName">{first.name}</p>
+          </div>
+          <div class="turn">
+            <button aria-label="前のスタイル" id="before">
+              ←
+            </button>
+            <button aria-label="次のスタイル" id="after">
+              →
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="wrap disclaimer">{copy('ja').sample} お顔や髪型はご本人の写真をもとに表現します。</p>
+      <noscript>
+        青緑のまなざしは、結晶の光をまとった肖像です。ほかの作例の選択と注文内容の確認にはJavaScriptを有効にしてください。
+      </noscript>
+    </section>
+    <div class="wrap">
+      <section class="band">
+        <div class="kicker">From photo to portrait</div>
+        <h2>お手元に届くまで</h2>
+        <p class="notice">
+          日本国内にお住まいの18歳以上の方へ。写真の受け渡しには、決済時のメールアドレスで使えるGoogle
+          アカウントが必要です。
+        </p>
+        <div class="journey">
+          {steps.map(([title, text], i) => (
+            <article>
+              <em>0{i + 1}</em>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section class="band questions">
+        <div>
+          <div class="kicker">Details</div>
+          <h2>よくある質問</h2>
+        </div>
+        <div>
+          {faq.map(([q, a], i) => (
+            <details open={i === 0}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+          <p class="contactLine">
+            お問い合わせ・キャンセル　<a href={'mailto:' + email}>{email}</a>
+          </p>
+        </div>
+      </section>
+      <div class="finish">
+        <em>Dream Portrait</em>
+        <button data-order class="go" disabled={sale.closed}>
+          {sale.closed ? sale.status : '選んだスタイルを確認する'}
+        </button>
+      </div>
+    </div>
+    <dialog id="confirmPortrait" aria-labelledby="dialogName">
+      <div class="bar">
+        <span>Dream Portrait</span>
+        <button id="dismiss" aria-label="閉じる">
+          ×
+        </button>
+      </div>
+      <div class="sheet">
+        <h2 id="dialogName" tabindex="-1">
+          ご注文内容の確認
+        </h2>
+        <div class="pick">
+          <img id="pickedImage" src={first.thumb} width="62" height="76" alt="" />
+          <label>
+            スタイルを選び直す
+            <select id="pickedStyle">
+              {styles.map((s, i) => (
+                <option value={i}>
+                  {s.number}　{s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div class="line total">
+          1セット・お支払い総額<strong>{sale.amount}</strong>
+        </div>
+        <p>{c.payment} 初回3名限定、お一人1セット。受付枠が埋まり次第終了します。</p>
+        <dl>
+          {[
+            ['デジタル受注制作', c.item],
+            ['お支払い後の写真提出', c.photos],
+            ['納期と調整', c.timing + ' ' + c.revision],
+            ['キャンセル・返金', c.refund],
+            ['写真の取り扱い', c.privacy],
+          ].map(([a, b]) => (
+            <>
+              <dt>{a}</dt>
+              <dd>{b}</dd>
+            </>
+          ))}
+        </dl>
+        <p>
+          お問い合わせ・キャンセル　<a href={'mailto:' + email}>{email}</a>
+        </p>
+        <p class="terms">
+          <a href="/terms/" target="_blank" rel="noopener">
+            利用規約
+          </a>{' '}
+          <a href="/privacy/" target="_blank" rel="noopener">
+            プライバシー
+          </a>{' '}
+          <a href="/legal/tokusho/#portrait" target="_blank" rel="noopener">
+            特商法表記
+          </a>
+        </p>
+        <form id="purchase" data-link={sale.paymentUrl}>
+          <label class="agree">
+            <input type="checkbox" required />
+            日本在住の18歳以上の本人です。使用許可のある本人写真を提出します。利用規約、制作・返金条件、プライバシーポリシーに記載の写真の取り扱いに同意します。
+          </label>
+          <p class="notice">
+            次の画面でスタイル「<span id="selectedName">{first.name}</span>」を指定し、Google
+            ドライブで使えるメールアドレスを入力してください。
+          </p>
+          <button class="go" type="submit" disabled={!sale.open}>
+            {sale.open ? 'Stripeで ' + sale.amount + ' のお支払いへ' : sale.status + '・決済はできません'}
+          </button>
+          <button type="button" id="return">
+            作例を見直す
+          </button>
+        </form>
+      </div>
+    </dialog>
+  </div>
+</Studio>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#confirmPortrait')!
+  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumbs button'))
+  const select = document.querySelector<HTMLSelectElement>('#pickedStyle')!
+  const hero = document.querySelector<HTMLImageElement>('#mainPortrait')!
+  const form = document.querySelector<HTMLFormElement>('#purchase')!
+  const consent = form.querySelector('input')!
+  let index = 0
+  function choose(n: number) {
+    index = (n + choices.length) % choices.length
+    const d = choices[index].dataset
+    choices.forEach((el, i) => el.setAttribute('aria-pressed', String(i === index)))
+    hero.width = Number(d.w)
+    hero.height = Number(d.h)
+    hero.srcset = d.images!
+    hero.src = d.img!
+    hero.alt = d.alt!
+    hero.style.objectPosition = d.focus!
+    hero.parentElement!.classList.toggle('lake', d.id === 'G64')
+    document.querySelector('#styleTitle')!.textContent = d.title!
+    document.querySelector('#styleName')!.textContent = d.name!
+    document.querySelector('#number')!.textContent = '0' + (index + 1) + ' / 05'
+    document.querySelector('#selectedName')!.textContent = d.name!
+    const thumb = document.querySelector<HTMLImageElement>('#pickedImage')!
+    thumb.src = choices[index].querySelector('img')!.src
+    thumb.style.objectPosition = d.focus!
+    select.selectedIndex = index
+    consent.checked = false
+  }
+  choices.forEach((el, i) => (el.onclick = () => choose(i)))
+  document.querySelector('#before')!.addEventListener('click', () => choose(index - 1))
+  document.querySelector('#after')!.addEventListener('click', () => choose(index + 1))
+  select.onchange = () => choose(select.selectedIndex)
+  document.querySelectorAll<HTMLButtonElement>('[data-order]').forEach((b) =>
+    b.addEventListener('click', () => {
+      choose(index)
+      dialog.showModal()
+      dialog.scrollTop = 0
+      document.querySelector<HTMLElement>('#dialogName')!.focus({ preventScroll: true })
+    }),
+  )
+  for (const id of ['dismiss', 'return']) document.getElementById(id)!.onclick = () => dialog.close()
+  form.onsubmit = (event) => {
+    event.preventDefault()
+    if (!form.dataset.link || !consent.checked) return
+    const target = new URL(form.dataset.link)
+    if (target.origin !== 'https://buy.stripe.com') return
+    target.searchParams.set('locale', 'ja')
+    if (crypto.randomUUID)
+      target.searchParams.set(
+        'client_reference_id',
+        'DP_' + choices[index].dataset.id + '_' + crypto.randomUUID(),
+      )
+    location.assign(target.href)
+  }
+</script>
+<style>
+  :global(.portrait-sale header) {
+    position: absolute;
+    inset: 0 0 auto;
+    background: linear-gradient(#07090b8a, #07090b26);
+    text-shadow: 0 1px 6px #07090b;
+  }
+  :global(body:has(#confirmPortrait[open])) {
+    overflow: hidden;
+  }
+  .dp {
+    --gold: #e9ceaa;
+    --jp: 'Yu Mincho', YuMincho, 'Hiragino Mincho ProN', serif;
+  }
+  .showcase {
+    position: relative;
+    isolation: isolate;
+    background: #0c1012;
+    display: flex;
+    flex-direction: column;
+    min-height: min(100svh, 1200px);
+    padding-top: clamp(82px, 6.7vw, 112px);
+  }
+  .stage {
+    position: absolute;
+    inset: 0 0 0 21%;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .stage img {
+    height: 100%;
+    object-position: 54% 40%;
+  }
+  .stage:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #0c1012, #0c1012c7 13%, transparent 49%),
+      linear-gradient(0deg, #0c1012, #0c1012ce 11%, transparent 36%, transparent 76%, #06090970);
+  }
+  .lead {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: clamp(34px, 5vh, 76px) clamp(30px, 4vh, 64px);
+    flex-direction: column;
+  }
+  .kicker,
+  .bar,
+  .line {
+    display: flex;
+    align-items: center;
+    color: var(--gold);
+    font:
+      500 11px/1.6 Arial,
+      sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .kicker:before {
+    content: '';
+    width: 34px;
+    height: 1px;
+    background: currentColor;
+    margin-right: 14px;
+  }
+  h1 {
+    font-size: clamp(78px, min(8.4vw, 11.6vh), 158px);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+    margin: 16px 0 20px -0.04em;
+  }
+  .lead p {
+    color: #e2e2df;
+    text-shadow: 0 1px 5px #111;
+    letter-spacing: 0.035em;
+  }
+  .lead .tag {
+    font: 500 clamp(22px, 1.8vw, 36px)/1.6 var(--jp);
+    letter-spacing: 0.09em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .cost,
+  .rail,
+  .legend,
+  .turn,
+  .thumbs,
+  .finish,
+  .pick {
+    display: flex;
+    align-items: center;
+  }
+  .cost {
+    gap: 14px;
+    margin: 23px 0 16px;
+    font-size: 13px;
+  }
+  strong {
+    font: 500 32px/1.2 var(--serif);
+    font-variant-numeric: lining-nums;
+  }
+  .cost span:last-child {
+    color: var(--gold);
+    border-left: 1px solid #e9ceaa77;
+    padding-left: 14px;
+  }
+  .go {
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+    padding: 0 24px;
+    color: #211911;
+    background: var(--gold);
+    min-height: 56px;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 298px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .go:disabled {
+    cursor: default;
+    justify-content: center;
+    color: #eee;
+    background: #393a3f;
+  }
+  .go:not(:disabled):hover {
+    background: #ffe4c4;
+    color: #181411;
+  }
+  .go:not(:disabled):after {
+    content: '⟶';
+    font: 24px/1 Arial;
+  }
+  .lead .hint,
+  .disclaimer {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .rail,
+  .line,
+  .finish,
+  .bar {
+    justify-content: space-between;
+  }
+  .rail {
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .line {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .thumbs {
+    gap: 14px;
+  }
+  .thumbs button {
+    width: clamp(64px, 5.3vw, 98px);
+    aspect-ratio: 1.12;
+    position: relative;
+    border-radius: 3px;
+  }
+  .thumbs img {
+    height: 100%;
+    border-radius: inherit;
+    position: absolute;
+    inset: 0;
+    opacity: 0.72;
+  }
+  .thumbs button[aria-pressed='true'] {
+    outline: 1px solid var(--gold);
+    outline-offset: 4px;
+  }
+  .thumbs button:focus-visible {
+    box-shadow: 0 0 0 3px white;
+  }
+  .thumbs button:hover img,
+  .thumbs button[aria-pressed='true'] img {
+    opacity: 1;
+  }
+  .legend {
+    gap: 30px;
+    text-align: right;
+    text-shadow: 0 1px 8px #000;
+  }
+  .legend em {
+    font-size: 28px;
+  }
+  .legend p {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+  .turn {
+    gap: 10px;
+  }
+  .turn button {
+    height: 46px;
+    width: 46px;
+    border: 1px solid #ffffff73;
+    border-radius: 100%;
+    font-size: 20px;
+  }
+  .disclaimer {
+    margin-top: 24px;
+    padding-bottom: 24px;
+  }
+  .band {
+    padding-block: clamp(56px, 6.6vw, 110px);
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    font: 500 clamp(30px, 2.7vw, 52px)/1.5 var(--jp);
+    margin: 14px 0 26px;
+  }
+  .notice {
+    color: var(--gold);
+    margin: 12px 0 20px;
+  }
+  .journey,
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4%;
+  }
+  article {
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+  }
+  article em {
+    font-size: 28px;
+  }
+  h3 {
+    font: 500 clamp(18px, 1.45vw, 26px)/1.6 var(--jp);
+    margin: 8px 0 12px;
+  }
+  .questions {
+    grid-template-columns: 1fr 1.7fr;
+    gap: 28px;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 0;
+  }
+  summary:after {
+    content: '＋';
+    color: var(--gold);
+  }
+  details[open] summary:after {
+    content: '－';
+  }
+  details p {
+    font-size: 14px;
+    padding-bottom: 16px;
+  }
+  .contactLine {
+    margin-top: 20px;
+  }
+  .finish {
+    padding: 60px 0;
+    gap: 20px;
+  }
+  .finish em {
+    font-size: clamp(30px, 4.3vw, 82px);
+  }
+  dialog {
+    text-align: left;
+    background: #17191e;
+    width: min(94vw, 620px);
+    padding: 0;
+    max-height: 93dvh;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overscroll-behavior: contain;
+  }
+  .bar {
+    height: 52px;
+    position: sticky;
+    top: 0;
+    background: #17191e;
+    z-index: 1;
+    padding-inline: 26px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  #dismiss {
+    font-size: 26px;
+    width: 44px;
+    height: 44px;
+    color: #eee;
+  }
+  .sheet {
+    padding: 18px 28px 24px;
+    font-size: 14px;
+  }
+  .sheet h2 {
+    margin: 0 0 14px;
+    font-size: 24px;
+    outline: 0;
+  }
+  .pick {
+    gap: 16px;
+  }
+  .pick img {
+    width: 62px;
+    height: 76px;
+    border-radius: 3px;
+  }
+  .pick label {
+    flex: 1;
+    min-width: 0;
+  }
+  select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ffffff55;
+    border-radius: 4px;
+    color: inherit;
+    background: #101115;
+    display: block;
+    font-size: 16px;
+  }
+  .total {
+    padding: 12px 0;
+    border-block: 1px solid var(--line);
+    margin-block: 12px;
+    letter-spacing: 0.02em;
+  }
+  .total strong {
+    font-size: 25px;
+  }
+  dt {
+    color: var(--gold);
+    margin-top: 12px;
+  }
+  dd {
+    color: #e1ddd7;
+    margin: 2px 0;
+  }
+  .terms {
+    margin: 12px 0;
+  }
+  .agree {
+    display: flex;
+    gap: 10px;
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--gold);
+  }
+  .sheet .go,
+  #return {
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+  #return {
+    margin-top: 8px;
+    min-height: 44px;
+  }
+  @media (min-width: 761px) {
+    .stage.lake {
+      left: 36%;
+    }
+    .stage.lake:after {
+      background:
+        linear-gradient(90deg, #0c1012, transparent 32%),
+        linear-gradient(0deg, #0c1012, transparent 37%, transparent 65%, #090909aa);
+    }
+  }
+  @media (min-width: 1800px) {
+    .dp {
+      font-size: 18px;
+    }
+    .go {
+      min-width: 350px;
+      min-height: 64px;
+    }
+    .cost,
+    .lead .hint,
+    .line,
+    .disclaimer,
+    .legend p {
+      font-size: 16px;
+    }
+    .cost strong {
+      font-size: 42px;
+    }
+  }
+  @media (max-width: 990px) {
+    .journey {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .showcase {
+      min-height: auto;
+    }
+    .legend {
+      gap: 12px;
+    }
+    .legend em {
+      font-size: 22px;
+    }
+    .stage {
+      left: 24%;
+    }
+    .lead p {
+      font-size: 14px;
+    }
+    .lead .tag {
+      font-size: 21px;
+    }
+    .turn {
+      gap: 6px;
+    }
+    .thumbs {
+      gap: 11px;
+    }
+    .thumbs button {
+      width: 54px;
+    }
+  }
+  @media (max-width: 760px) {
+    .showcase {
+      padding-top: 76px;
+    }
+    .stage {
+      inset: 0 0 auto;
+      height: clamp(410px, 110vw, 600px);
+    }
+    .stage:after {
+      background:
+        linear-gradient(0deg, #0c1012, transparent 46%, transparent 74%, #080b0de0),
+        linear-gradient(48deg, #0c1012a3, transparent 59%);
+    }
+    .lead {
+      padding: clamp(192px, 56vw, 320px) 0 23px;
+      display: block;
+    }
+    .kicker {
+      font-size: 10px;
+      text-shadow: 0 1px 5px #111;
+    }
+    h1 {
+      font-size: clamp(57px, 15vw, 94px);
+      margin: 10px 0 15px;
+      line-height: 1;
+      text-shadow: 0 2px 16px #0005;
+    }
+    .lead .tag {
+      font-size: clamp(19px, 5.3vw, 26px);
+      margin: 8px 0 5px;
+    }
+    .lead p {
+      font-size: clamp(12px, 3.45vw, 15px);
+      letter-spacing: 0;
+    }
+    .cost {
+      gap: 10px;
+      margin: 19px 0 13px;
+      font-size: 12px;
+    }
+    .cost span:last-child {
+      padding-left: 10px;
+    }
+    .cost strong {
+      font-size: 28px;
+    }
+    .go {
+      width: 100%;
+      min-width: 0;
+      min-height: 52px;
+      font-size: 14px;
+    }
+    .lead .hint {
+      font-size: 12px;
+      text-align: center;
+      margin-top: 8px;
+      letter-spacing: 0;
+    }
+    .rail,
+    .finish {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .rail {
+      gap: 16px;
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .thumbs button {
+      width: 100%;
+      aspect-ratio: 1;
+    }
+    .legend {
+      justify-content: space-between;
+      text-align: left;
+    }
+    .disclaimer {
+      font-size: 12px;
+      margin-top: 14px;
+    }
+    .questions,
+    .journey {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    h2 {
+      margin-bottom: 18px;
+    }
+    article {
+      padding: 16px 0 0 42px;
+      position: relative;
+    }
+    article em {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      font-size: 21px;
+    }
+    h3 {
+      margin-top: 0;
+    }
+    .finish {
+      padding: 35px 0;
+    }
+    .sheet {
+      padding: 14px 16px;
+    }
+    .bar {
+      padding-left: 16px;
+    }
+    .total strong {
+      font-size: 22px;
+    }
+  }
+</style>

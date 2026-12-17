@@ -17,7 +17,9 @@ const { pages } = copy(lang)
 const nav = ['experiences', 'gallery', 'how-it-works', 'pricing', 'about']
 const full = (l: Lang) => new URL(url(l, path), Astro.site).href
 const { locale, currency } = marketFor(lang)
-const cover = new URL('/media/experiences.jpg', Astro.site)
+const portrait = path === 'dream-portrait'
+const switchPath = (l: Lang) => url(l, portrait && l !== 'ja' ? 'experiences/luxury-portrait' : path)
+const cover = new URL(portrait ? '/media/art/P49-2160.webp' : '/media/experiences.jpg', Astro.site)
 const languageName = { ja: '日本語', en: 'English', zh: '中文' }
 ---
 
@@ -25,6 +27,12 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
 <html lang={locale}>
   <head>
     <meta charset="UTF-8" />
+    {portrait && (
+      <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      />
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111116" />
     <title>{title} | ELIORA STUDIO</title>
@@ -33,17 +41,20 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     <link rel="stylesheet" href="/assets/brand/brand-glow.css" />
     <meta
       property="og:image:alt"
-      content={t(
-        'エリオラのポートレート、記念日、宇宙の旅',
-        'Eliora portraits, celebrations and journeys into space',
-        'Eliora 肖像、纪念日与太空之旅',
-      )}
+      content={
+        portrait
+          ? '青緑の結晶と銀髪のポートレート'
+          : t(
+              'エリオラのポートレート、記念日、宇宙の旅',
+              'Eliora portraits, celebrations and journeys into space',
+              'Eliora 肖像、纪念日与太空之旅',
+            )
+      }
     />
     <link rel="canonical" href={full(lang)} />
-    {languages.map((l) => (
-      <link rel="alternate" hreflang={marketFor(l).locale} href={full(l)} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={full('ja')} />
+    {!portrait &&
+      languages.map((l) => <link rel="alternate" hreflang={marketFor(l).locale} href={full(l)} />)}
+    {!portrait && <link rel="alternate" hreflang="x-default" href={full('ja')} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ELIORA STUDIO" />
     <meta property="og:locale" content={{ ja: 'ja_JP', en: 'en_US', zh: 'zh_CN' }[lang]} />
@@ -70,7 +81,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
       }
     </script>}
   </head>
-  <body class:list={{ home: !path }}>
+  <body class:list={{ home: !path, 'portrait-sale': portrait }}>
     <a class="skip" href="#main">
       {t('本文へ', 'Skip to content', '跳至正文')}
     </a>
@@ -109,28 +120,32 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
             </summary>
             <div>
               {languages.map((l) => (
-                <a lang={l} data-switch href={url(l, path)}>
+                <a lang={l} data-switch href={switchPath(l)}>
                   {languageName[l]}
                 </a>
               ))}
             </div>
           </details>
-          <div class="money">
-            <select
-              id="currency"
-              aria-label={t('表示通貨', 'Display currency', '显示币种')}
-              data-default={currency}
-            >
-              <option value="auto" selected>
-                {t('言語に合わせる', 'Match language', '随语言切换')} ({currency})
-              </option>
-              {currencies.map((c) => (
-                <option value={c}>{c}</option>
-              ))}
-            </select>
-            <span aria-hidden="true">{currency}</span>
-            <i></i>
-          </div>
+          {portrait ? (
+            <span class="money">JPY</span>
+          ) : (
+            <div class="money">
+              <select
+                id="currency"
+                aria-label={t('表示通貨', 'Display currency', '显示币种')}
+                data-default={currency}
+              >
+                <option value="auto" selected>
+                  {t('言語に合わせる', 'Match language', '随语言切换')} ({currency})
+                </option>
+                {currencies.map((c) => (
+                  <option value={c}>{c}</option>
+                ))}
+              </select>
+              <span aria-hidden="true">{currency}</span>
+              <i></i>
+            </div>
+          )}
           <a class="outline" href={url(lang, 'contact')}>
             {pages.contact}
           </a>
@@ -174,14 +189,14 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
             <a href={`https://miragea-ss.github.io/${lang}/`}>
               Miragea · {t('創造の原点', 'The Origin of Creation', '创作之源')} ↗
             </a>
-            <a href="https://x.com/Miragea_S">X · @Miragea_S ↗</a>
+            <a href="https://x.com/eliora_studio">X · @eliora_studio ↗</a>
           </div>
         </div>
         <div class="base">
           <span>© ELIORA STUDIO</span>
           <div>
             {languages.map((l) => (
-              <a lang={l} data-switch href={url(l, path)}>
+              <a lang={l} data-switch href={switchPath(l)}>
                 {languageName[l]}
               </a>
             ))}
@@ -215,39 +230,42 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     </script>
     <script>
       import { currencies } from '../data/pricing'
-      const selector = document.querySelector<HTMLSelectElement>('#currency')!
-      const key = 'eliora.currency'
-      function render(value: string | null) {
-        const explicit = currencies.find((c) => c === value)
-        const code = explicit || selector.dataset.default!
-        selector.value = explicit || 'auto'
-        selector.nextElementSibling!.textContent = code
-        document.querySelectorAll<HTMLElement>('[data-price]').forEach((node) => {
-          node.textContent = node.dataset[code.toLowerCase()]!
+      const selector = document.querySelector<HTMLSelectElement>('#currency')
+      if (selector) {
+        const currencySelect = selector
+        const key = 'eliora.currency'
+        function render(value: string | null) {
+          const explicit = currencies.find((c) => c === value)
+          const code = explicit || currencySelect.dataset.default!
+          currencySelect.value = explicit || 'auto'
+          currencySelect.nextElementSibling!.textContent = code
+          document.querySelectorAll<HTMLElement>('[data-price]').forEach((node) => {
+            node.textContent = node.dataset[code.toLowerCase()]!
+          })
+          document.dispatchEvent(new Event('studio:currency'))
+        }
+        function restore() {
+          let stored = null
+          try {
+            stored = localStorage.getItem(key)
+          } catch {}
+          render(stored)
+        }
+        selector.addEventListener('change', () => {
+          try {
+            if (selector.value === 'auto') localStorage.removeItem(key)
+            else localStorage.setItem(key, selector.value)
+          } catch {}
+          render(selector.value)
         })
-        document.dispatchEvent(new Event('studio:currency'))
+        window.addEventListener('storage', (e) => {
+          if (e.key === key) restore()
+        })
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) restore()
+        })
+        restore()
       }
-      function restore() {
-        let stored = null
-        try {
-          stored = localStorage.getItem(key)
-        } catch {}
-        render(stored)
-      }
-      selector.addEventListener('change', () => {
-        try {
-          if (selector.value === 'auto') localStorage.removeItem(key)
-          else localStorage.setItem(key, selector.value)
-        } catch {}
-        render(selector.value)
-      })
-      window.addEventListener('storage', (e) => {
-        if (e.key === key) restore()
-      })
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) restore()
-      })
-      restore()
     </script>
   </body>
 </html>

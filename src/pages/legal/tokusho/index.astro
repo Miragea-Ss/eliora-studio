@@ -1,5 +1,6 @@
 ---
 import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
+import {sale, conditions as c} from '../../../data/portrait'
 ---
 <ElioraDocLayout
   title="特定商取引法に基づく表記 ｜ Eliora"
@@ -7,11 +8,9 @@ import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
   canonical="https://eliora-studio.com/legal/tokusho/"
 >
   <header class="doc-hero">
-    <div class="crumb">
-      <a href="/">ELIORA</a><i>/</i><a href="/skills/">SKILLS</a><i>/</i><span class="cur">特定商取引法</span>
-    </div>
+    <div class="crumb"><a href="/">ELIORA STUDIO</a><i>/</i><span class="cur">特定商取引法</span></div>
     <h1 class="doc-title">特定商取引法に基づく表記</h1>
-    <p>以下は既存のデジタル商品に関する表示です。<a href="/">Eliora Studio のパーソナル作品</a>は現在ご相談のみ承り、販売・予約・決済は行っていません。</p>
+    <p><a href="#portrait">Dream Portrait（{sale.status}）</a>と<a href="#downloads">既存のダウンロード商品</a>には、それぞれ異なる納期・キャンセル条件が適用されます。その他のパーソナル作品の決済は受け付けていません。</p>
     <p class="doc-kicker">販売事業者：Eliora（個人事業主）<br />サイト：<a href="https://eliora-studio.com/">https://eliora-studio.com</a></p>
     <p class="doc-lead">本ページは、通信販売における表示事項を定める特定商取引法に基づく表記です。</p>
   </header>
@@ -20,6 +19,7 @@ import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
     <section>
       <h2>販売業者</h2>
       <p>Eliora（屋号）<br />個人事業主</p>
+      <p>販売業者の氏名、住所および電話番号は、ご請求に応じて遅滞なく電子メールでお知らせします。ご注文前に下記のメールアドレスへご請求ください。</p>
       <p>カード明細・決済画面の表記は「ELIORA STUDIO」です。</p>
     </section>
 
@@ -45,12 +45,26 @@ import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
         <li>お問い合わせフォーム：<a href="https://eliora-studio.com/atelier/ja/contact/">https://eliora-studio.com/atelier/ja/contact/</a></li>
         <li>メール：<a href="mailto:eliora-studio@outlook.com">eliora-studio@outlook.com</a></li>
       </ul>
-      <p>お問い合わせ受付の自動返信メールをお送りします。内容の本返信は3営業日以内に、ご記入またはご送信のメールアドレスへご連絡します。</p>
+      <p>Dream Portrait のご連絡・キャンセルは上記メールアドレスへお願いします。ご注文後は決済時のメールアドレスからご連絡ください。</p>
       <p>販売やサポートに関するご連絡は、フォームまたは上記メールをご利用ください。</p>
     </section>
 
     <section>
-      <h2>販売する商品</h2>
+      <h2 id="portrait"><a href={sale.path}>Dream Portrait</a>（デジタル受注制作）</h2>
+      <p>{sale.status}。日本国内にお住まいの18歳以上のご本人が対象です。初回先着3名、お一人1セット。枠が埋まり次第終了します。</p>
+      <h3>商品内容とお支払い</h3>
+      <p>{c.item} AIと手作業による創作で、顔立ちや細部の完全な再現は保証できません。</p>
+      <p>お支払い総額は1セット{sale.amount}です。送料はかかりません。通信費はお客様のご負担です。事前相談は不要です。{c.payment}</p>
+      <h3>写真の提出・納期・納品</h3>
+      <p>{c.photos} 決済時にはGoogle ドライブで使用可能なメールアドレスをご指定ください。使用許可のあるご本人の写真に限ります。</p>
+      <p>{c.timing} {c.revision}</p>
+      <p>{c.privacy} <a href="/privacy/">プライバシーポリシー</a></p>
+      <h3>返品・キャンセル・返金</h3>
+      <p>{c.refund} 返金にはお支払い時の決済方法を使用します。反映時期は決済方法や決済事業者により異なります。</p>
+    </section>
+    <section>
+      <h2 id="downloads">ダウンロード商品に関する販売条件</h2>
+      <p>以下の各項目は、プロンプト集とワークフローのみに適用されます。</p>
       <p>AI画像生成のための日本語プロンプト集（指示書）および、ComfyUI 用ワークフロー（JSON）のダウンロード販売です。購入者向けの解説動画が付く商品もあります。</p>
       <p>Visual Prompt Pro JA（7 Skills）は、画像づくりのための日本語の指示書です。画像を生成する機能、画像認識、素材（モデル・LoRA など）は含まれません。</p>
       <p>ComfyUI 用ワークフローは、お手元の PC の ComfyUI でローカル実行するためのファイルです。モデル・LoRA・カスタムノードは同梱しません。各配布元の利用条件は、ご利用前にご確認ください。</p>

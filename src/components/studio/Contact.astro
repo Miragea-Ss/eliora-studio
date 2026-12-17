@@ -4,6 +4,9 @@ const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
 import Price from './Price.astro'
 const { items, plans } = catalog(lang)
+const enquiries = items.filter(
+  (item) => lang !== 'ja' || !item.plans.length || item.plans.some((id) => plans[id].status === 'consult'),
+)
 ---
 
 <div class="contact">
@@ -19,7 +22,7 @@ const { items, plans } = catalog(lang)
       {t('ご希望の体験', 'Experience', '体验')}
       <select id="choice">
         <option value="">{t('相談して決めたい', 'Help me choose', '希望一起选择')}</option>
-        {items.map((item) => (
+        {enquiries.map((item) => (
           <option value={item.slug}>{item.label}</option>
         ))}
       </select>
@@ -34,7 +37,7 @@ const { items, plans } = catalog(lang)
       </select>
     </label>
     <div class="full guide" aria-live="polite">
-      {items.map((item) => {
+      {enquiries.map((item) => {
         const plan = plans[item.plans[0]]
         return (
           <p hidden data-for={item.slug}>
