@@ -9,9 +9,9 @@ const errors = []
 const files = readdirSync(root, { recursive: true }).map((f) => f.split(sep).join('/'))
 const pages = files.filter((file) => file.endsWith('.html'))
 const siteMap = Array.from(read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1])
-const studio = pages.filter((f) => read(f).includes('id="currency"'))
+const studio = pages.filter((f) => f === 'dream-portrait/index.html' || read(f).includes('id="currency"'))
 assert.equal(read('CNAME').trim(), 'eliora-studio.com')
-assert.equal(studio.length, 60)
+assert.equal(studio.length, 65)
 const sale = read('dream-portrait/index.html')
 assert.ok(siteMap.includes(base + '/dream-portrait/'))
 assert.ok(
@@ -22,26 +22,40 @@ assert.doesNotMatch(
   sale,
   /<script(?![^>]*\bsrc=)|\.\.\/site\/|noindex|確認版|example\.com|file:|テスト台帳|indexedDB|type="file"|sk_live_|sk_test_/i,
 )
-assert.ok(sale.includes('Google ドライブ') && sale.includes('お客様の制作事例ではありません'))
-assert.ok(sale.includes('id="purchase"') && sale.includes('4,980円'))
-assert.doesNotMatch(
-  sale,
-  /OfflineVerificationOnly|STRIPE_PAYMENT_LINK_DREAM_PORTRAIT|buy\.stripe\.com\/test_/i,
-)
-assert.match(sale, /<input[^>]*type="checkbox"[^>]*required/)
-assert.ok(sale.includes('利用規約、制作・返金条件') && sale.includes('決済画面に表示される方法'))
-const acceptingOrders = read('pricing/index.html').includes('先着3名・受付中')
-if (process.env.PORTRAIT_SALE_STATE) {
-  assert.equal(acceptingOrders, process.env.PORTRAIT_SALE_STATE === 'open')
+const acceptingOrders = process.env.PORTRAIT_SALE_STATE
+  ? process.env.PORTRAIT_SALE_STATE === 'open'
+  : read('pricing/index.html').includes('初回3名限定・受付中')
+for (const prefix of ['', 'en/', 'zh/']) {
+  const order = read(prefix + 'dream-portrait/index.html')
+  const legal = read(prefix + 'legal/tokusho/index.html')
+  const pricing = read(prefix + 'pricing/index.html')
+  const enabled = acceptingOrders && !prefix
+  assert.ok(order.includes('Content-Security-Policy') && order.includes('script-src'))
+  assert.doesNotMatch(order, /<script(?![^>]*\bsrc=)|type="file"|sk_live_|sk_test_|buy\.stripe\.com\/test_/i)
+  assert.match(order, /<input[^>]*type="checkbox"[^>]*required/)
+  assert.equal(order.match(/data-id="/g)?.length, 5)
+  for (const ratio of ['4:5', '1:1', '9:16', '16:9', '3:2']) {
+    assert.equal(order.split('value="' + ratio + '"').length - 1, 2)
+  }
+  for (const value of ['JPY 4,000', 'US$28', 'CN¥185']) {
+    assert.ok(order.includes(value) && legal.includes(value))
+  }
+  assert.ok(order.includes('id="purchase"') && order.includes('4,980'))
+  assert.equal(/<button[^>]*data-order[^>]*disabled/.test(order), !enabled)
+  assert.equal(/type="submit"[^>]*disabled/.test(order), !enabled)
+  assert.equal(order.includes('data-link='), enabled)
+  if (enabled) assert.match(order, /data-link="https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+"/)
+  assert.ok(pricing.includes('href="/' + prefix + 'dream-portrait/"'))
+  assert.ok(read(prefix+'index.html').includes('class="edition" href="/'+prefix+'dream-portrait/"'))
+  assert.doesNotMatch(read(prefix+'contact/index.html'), /<option value="(luxury-portrait|dream-travel)"/)
+  for (const name of ['wedding','honeymoon','cinema','weddingFilm','bespoke']) {
+    assert.ok(pricing.includes('plan='+name),name)
+  }
+  assert.equal(pricing.includes('href="#try-cinema"'),false)
+  assert.doesNotMatch(pricing, /href="#try-(weddingFilm|bespoke)"/)
 }
-if (acceptingOrders) {
-  assert.match(sale, /data-link="https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+"/)
-  assert.ok(sale.includes('このスタイルで注文へ') && !sale.includes('決済はできません'))
-  assert.doesNotMatch(sale, /type="submit"[^>]*disabled/)
-} else {
-  assert.doesNotMatch(sale, /data-link=|buy\.stripe\.com/)
-  assert.match(sale, /type="submit"[^>]*disabled/)
-}
+assert.ok(sale.includes('Google ドライブ') && sale.includes('AIによるイメージ'))
+assert.ok(sale.includes('利用規約・制作・返金') && sale.includes('Stripe'))
 assert.doesNotMatch(read('contact/index.html'), /<option value="(luxury-portrait|dream-travel)"/)
 assert.ok(sale.includes('https://x.com/eliora_studio') && !sale.includes('x.com/Miragea_S'))
 assert.ok(sale.includes('https://miragea-ss.github.io/ja/'))
@@ -67,6 +81,7 @@ for (const file of pages) {
   for (const [, href] of html.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)) checkLink(href, file)
   for (const [, list] of html.matchAll(/\ssrcset="([^"]+)"/g))
     for (const src of list.split(',')) checkLink(src.trim().split(' ')[0], file)
+  assert.doesNotMatch(html, /模擬|\(demo\)|模拟支付|#try-|No payment|预览 · 不扣款|注文プレビュー|前往支付（模拟）/)
   if (!studio.includes(file)) continue
   const canonical = base + '/' + file.slice(0, -10)
   assert.ok(siteMap.includes(canonical), file)
@@ -74,10 +89,10 @@ for (const file of pages) {
   assert.equal(html.match(/hreflang=/g)?.length, 4, file)
   assert.equal(html.match(/<h1[ >]/g)?.length, 1, file)
   assert.ok(html.includes('property="og:image"'), file)
-  assert.doesNotMatch(html, /type="file"|buy\.stripe\.com|<script src="https?:/)
+  if (file !== "dream-portrait/index.html") assert.doesNotMatch(html, /type="file"|buy\.stripe\.com|<script src="https?:/)
   assert.equal(html.match(/class="brand-moon-logo"/g)?.length, 2, file)
   assert.ok(html.includes('href="/assets/brand/brand-glow.css"'), file)
-  assert.ok(html.includes('https://eliora-studio.com/media/experiences.jpg'), file)
+  assert.ok(html.includes(file.endsWith('dream-portrait/index.html') ? 'https://eliora-studio.com/media/' : 'https://eliora-studio.com/media/experiences.jpg'), file)
   const market = file.startsWith('en/') ? 1 : file.startsWith('zh/') ? 2 : 0
   const locales = ['ja-JP', 'en-US', 'zh-CN']
   assert.ok(html.includes('<html lang="' + locales[market] + '">'), file)
@@ -87,17 +102,12 @@ for (const file of pages) {
     html.matchAll(/data-price data-jpy="([^"]+)" data-usd="([^"]+)" data-cny="([^"]+)">([^<]+)/g),
   )
   const table = [
-    [4980, 39, 239],
-    [9800, 79, 499],
-    [19800, 149, 999],
-    [29800, 229, 1499],
-    [39800, 299, 1999],
-    [79800, 599, 3999],
-    [150000, 1099, 7999],
+    [4980, 35, 230], [9800, 65, 450], [19800, 135, 900], [29800, 200, 1350],
+    [39800, 265, 1800], [79800, 535, 3600], [150000, 1000, 6800],
   ]
   for (const [, j, u, c, shown] of amounts) {
     assert.equal(shown, [j, u, c][market], file)
-    assert.ok(j.includes('JP¥') && u.includes('US$') && c.includes('CN¥'), file)
+    assert.ok((j.includes('JP¥') || j.includes('円')) && u.includes('US$') && c.includes('CN¥'), file)
     const numbers = [j, u, c].map((v) => Number(v.replace(/\D/g, '')))
     assert.ok(
       table.some((row) => row.every((n, i) => n === numbers[i])),

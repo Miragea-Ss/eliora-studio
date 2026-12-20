@@ -6,13 +6,14 @@ interface Props {
   lang: Lang
 }
 const { plan, lang } = Astro.props
+const label = (currency: 'JPY'|'USD'|'CNY') => formatPrice(plan, lang, currency)
 ---
 
 <span
   data-price
-  data-jpy={formatPrice(plan, lang, 'JPY')}
-  data-usd={formatPrice(plan, lang, 'USD')}
-  data-cny={formatPrice(plan, lang, 'CNY')}
+  data-jpy={label('JPY')}
+  data-usd={label('USD')}
+  data-cny={label('CNY')}
 >
-  {formatPrice(plan, lang, marketFor(lang).currency)}
+  {label(marketFor(lang).currency)}
 </span>

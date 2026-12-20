@@ -1,5 +1,4 @@
 import { localize, type Lang } from './studio'
-import {sale, saleLabel} from './portrait'
 export function copy(lang: Lang) {
   const t = localize(lang)
   return {
@@ -26,9 +25,9 @@ export function copy(lang: Lang) {
       '为自己、为伴侣，也为一家人。我们以您的照片为起点，借助 AI 将向往的旅行和人生的重要时刻创作成肖像与短片。',
     ),
     note: t(
-      `Dream Portrait は日本国内限定、総額${sale.amount}（${sale.status}）。事前相談は不要です。その他のプランや海外向けの金額は参考価格です。`,
-      `Dream Portrait is offered in Japan only at JPY 4,980 (${saleLabel(lang)}). Other prices are regional estimates. International enquiries are welcome.`,
-      `梦幻肖像仅面向日本境内，总额为4,980日元（${saleLabel(lang)}）。其他方案和海外价格仅供参考，欢迎咨询。`,
+      'Dream Portrait は円払いです。作例と仕上がりの比率を選べます。',
+      'Prices include tax. Portrait and travel checkout are coming soon.',
+      '含税总价。肖像和旅行相册的直接支付正在筹备中。',
     ),
     sample: t(
       '掲載画像はAIで描いたイメージです。お客様の制作事例ではありません。',
@@ -115,9 +114,9 @@ export function copy(lang: Lang) {
           '不同币种的价格如何确定？',
         ),
         t(
-          '通貨ごとに各市場の参考価格を表示します。国内のDream Portraitは表示通貨にかかわらず、日本円で総額4,980円です。',
-          'Markets have independent estimates. The Japan-only Dream Portrait offer is charged in yen at JPY 4,980 regardless of display currency.',
-          '各市场独立定价。日本境内的梦幻肖像方案固定以日元结算，总额为4,980日元。',
+          '海外の参考価格は市場別に設定しており、日々の為替では変わりません。注文前に選択した通貨と総額をご確認ください。',
+          'Each market has fixed estimates, independent of daily exchange rates. Check your currency and total before checkout.',
+          '各市场的参考价固定，不随每日汇率调整。请在付款前确认币种与总价。',
         ),
       ],
 
@@ -152,9 +151,9 @@ export function copy(lang: Lang) {
       [
         t('いつ届きますか？', 'When could I receive my work?', '多久可以收到作品？'),
         t(
-          '国内のDream Portraitは、写真確認の翌営業日から3営業日以内に初稿、承認の翌営業日から2営業日以内に全5枚を納品します。その他の制作は個別に日程をご案内します。',
-          'For Dream Portrait in Japan, allow three business days after photo acceptance for the proof and two after approval for the five portraits. Other schedules are agreed individually.',
-          '日本境内的梦幻肖像方案在照片确认后3个工作日内提供初稿，初稿获批后2个工作日内交付共5张。其他方案另行商定。',
+          'Dream Portraitは、写真確認の翌営業日から3営業日以内に初稿、承認の翌営業日から2営業日以内に全5枚を納品します。その他の制作は個別に日程をご案内します。',
+          'For Dream Portrait, the proof is due within three business days starting the next business day after we accept your photos. All five portraits are due within two business days starting the next business day after you approve the proof. Other schedules are agreed individually.',
+          '梦幻肖像方案自照片确认后的首个工作日起，3个工作日内提供初稿。自初稿获批后的首个工作日起，2个工作日内交付全部5张肖像。其他方案另行商定。',
         ),
       ],
       [
@@ -172,6 +171,11 @@ export function copy(lang: Lang) {
     ],
     policy: {
       privacy: [
+        ...(import.meta.env.CF_WEB_ANALYTICS_TOKEN?.trim() ? [t(
+          '閲覧状況と表示速度の改善のため、Cloudflare Web Analytics にページのパス、参照元、表示時間などを送信します。この計測にCookieは使用しません。注文内容や写真を計測項目に含めません。',
+          'We use Cloudflare Web Analytics to measure visits and performance. Page paths, referrers and load times are sent without analytics cookies. We do not include orders or photos.',
+          '我们使用 Cloudflare Web Analytics 统计访问并改善页面性能。会发送页面路径、来源和加载时间等信息，不使用分析 Cookie，不包含订单内容或照片。',
+        )] : []),
         t(
           '初回相談はテキストのみです。このサイトの相談画面はお使いの端末内で下書きを作ります。送信を選ぶと、メールサービスを経由してスタジオに連絡先と相談内容が届きます。',
           'Consultations are text only. This page prepares a draft on your device. Sending it in your mail app shares your address and message with the studio via email providers.',
@@ -183,16 +187,16 @@ export function copy(lang: Lang) {
           '咨询内容用于回复及确认可行性。如需删除请联系下方邮箱。咨询内容不用于 AI 训练。',
         ),
         t(
-          '国内のDream PortraitはStripeで決済し、決済時のメールアドレスに提出先と納品先をお知らせします。ご本人に限定した注文別のGoogle ドライブで写真と作品を受け渡します。写真は制作にのみ使用し、学習・宣伝に使用しません。納品用の共有は14日間。スタジオ管理下の画像は納品30日後、中止時は7日以内に削除します。取引記録とは分けて管理します。他のプランは受け渡し方法・保管期間・写る方全員の同意を事前に確認します。',
-          'For Japan’s Dream Portrait, Stripe handles payment. We email private, order-specific Google Drive invitations to the payment address. Photos are used for production only, never for training or advertising. Delivery access lasts 14 days. Studio-held images are deleted 30 days after delivery or within 7 days of cancellation. Transaction records are separate. For other plans, we agree on consent, transfer and retention before collecting photos.',
-          '日本境内的梦幻肖像通过 Stripe 付款。我们向付款邮箱发送仅限本人的 Google 云端硬盘专属邀请。照片仅用于制作，不用于训练或宣传。交付分享期为14天。工作室管理的图片在交付30天后或取消后7天内删除，交易记录另行保存。其他方案会在收取照片前确认授权、传输方式与保管期限。',
+          'Dream PortraitはStripeで決済し、決済時のメールアドレスに提出先と納品先をお知らせします。ご本人に限定した注文別のGoogle ドライブで写真と作品を受け渡します。写真は制作にのみ使用し、学習・宣伝に使用しません。納品用の共有は14日間。スタジオ管理下の画像は納品30日後、中止時は7日以内に削除します。取引記録とは分けて管理します。他のプランは受け渡し方法・保管期間・写る方全員の同意を事前に確認します。',
+          'For Dream Portrait, Stripe handles payment. We email private, order-specific Google Drive invitations to the payment address. Photos are used for production only, never for training or advertising. Delivery access lasts 14 days. Studio-held images are deleted 30 days after delivery or within 7 days of cancellation. Transaction records are separate. For other plans, we agree on consent, transfer and retention before collecting photos.',
+          '梦幻肖像通过 Stripe 付款。我们向付款邮箱发送仅限本人的 Google 云端硬盘专属邀请。照片仅用于制作，不用于训练或宣传。交付分享期为14天。工作室管理的图片在交付30天后或取消后7天内删除，交易记录另行保存。其他方案会在收取照片前确认授权、传输方式与保管期限。',
         ),
       ],
       terms: [
         t(
-          'お問い合わせだけでは注文・予約・支払いは成立しません。Dream Portraitは国内在住の18歳以上のご本人向けのデジタル受注制作です。初回3名限定、お一人1セット。総額4,980円をStripeの決済画面に表示される方法で一括前払いし、使用許可のあるご本人の写真から個人利用のJPEGを5枚制作します。写真と作品の受け渡しには、決済時のメールアドレスで利用できるGoogle アカウントが必要です。商品ページと特定商取引法に基づく表記で納期・修正・返金条件をご確認ください。',
-          'An enquiry creates no order or payment obligation. Dream Portrait is a custom digital order for residents of Japan aged 18 or over, limited to three initial orders. A single advance payment of JPY 4,980 via a method shown at Stripe checkout covers five personal-use JPEGs of the buyer. See the Japanese product and commercial disclosure pages for delivery, revisions and refunds.',
-          '咨询不会产生订单或付款义务。梦幻肖像首批限3人，仅面向居住在日本的年满18岁的本人。使用 Stripe 结账页面显示的付款方式一次性预付4,980日元，交付5张仅供个人使用的JPEG肖像。交期、修改和退款规则请参阅日文商品页与交易说明。',
+          'お問い合わせだけでは注文・予約・支払いは成立しません。Dream Portraitは18歳以上のご本人向けのデジタル受注制作です。初回3名限定、お一人1セット。注文画面の総額をStripeの決済画面に表示される方法で一括前払いし、使用許可のあるご本人の写真から個人利用のJPEGを5枚制作します。写真と作品の受け渡しには、決済時のメールアドレスで利用できるGoogle アカウントが必要です。商品ページと特定商取引法に基づく表記で納期・修正・返金条件をご確認ください。',
+          'An enquiry creates no order or payment obligation. Dream Portrait is a custom digital order for adults aged 18 or over, limited to three initial orders. A single advance payment of the displayed total via a method shown at Stripe checkout covers five personal-use JPEGs of the buyer. See the product and commercial disclosure pages for delivery, revisions and refunds.',
+          '咨询不会产生订单或付款义务。梦幻肖像首批限3人，仅面向年满18岁的本人。使用 Stripe 结账页面显示的付款方式一次性预付所示总价，交付5张仅供个人使用的JPEG肖像。交期、修改和退款规则请参阅商品页与交易说明。',
         ),
         t(
           'ご相談から始める場合は、制作の可否、総額、納期、修正回数、納品形式、利用範囲、キャンセル条件を受注前に個別に確認します。権利者や写る方に無断で写真を提供しないでください。',

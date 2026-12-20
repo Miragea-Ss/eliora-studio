@@ -1,4 +1,5 @@
 ---
+import Analytics from '../components/Analytics.astro'
 import { languages, localize, url, type Lang } from '../data/studio'
 import { copy } from '../data/studio-copy'
 import Brand from '../components/studio/Brand.astro'
@@ -18,8 +19,10 @@ const nav = ['experiences', 'gallery', 'how-it-works', 'pricing', 'about']
 const full = (l: Lang) => new URL(url(l, path), Astro.site).href
 const { locale, currency } = marketFor(lang)
 const portrait = path === 'dream-portrait'
-const switchPath = (l: Lang) => url(l, portrait && l !== 'ja' ? 'experiences/luxury-portrait' : path)
-const cover = new URL(portrait ? '/media/art/P49-2160.webp' : '/media/experiences.jpg', Astro.site)
+const switchPath = (l: Lang) => url(l, path)
+import { beacon } from '../data/analytics'
+const social = portrait && process.env.PORTRAIT_APPROVED_SOCIAL === 'yes'
+const cover = new URL(social ? '/media/dream-portrait.jpg' : portrait ? '/media/art/P49-2160.webp' : '/media/experiences.jpg', Astro.site)
 const languageName = { ja: '日本語', en: 'English', zh: '中文' }
 ---
 
@@ -30,7 +33,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     {portrait && (
       <meta
         http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+        content={`default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'${beacon ? " https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com" : ''}; object-src 'none'; base-uri 'none'; form-action 'none'`}
       />
     )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,8 +45,8 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     <meta
       property="og:image:alt"
       content={
-        portrait
-          ? '青緑の結晶と銀髪のポートレート'
+        social ? 'Dream Portrait 作品例' : portrait
+          ? t('青緑の結晶と銀髪のポートレート','A portrait in turquoise light','青绿色水晶与银发肖像')
           : t(
               'エリオラのポートレート、記念日、宇宙の旅',
               'Eliora portraits, celebrations and journeys into space',
@@ -52,9 +55,9 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
       }
     />
     <link rel="canonical" href={full(lang)} />
-    {!portrait &&
+    {
       languages.map((l) => <link rel="alternate" hreflang={marketFor(l).locale} href={full(l)} />)}
-    {!portrait && <link rel="alternate" hreflang="x-default" href={full('ja')} />}
+    { <link rel="alternate" hreflang="x-default" href={full('ja')} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ELIORA STUDIO" />
     <meta property="og:locale" content={{ ja: 'ja_JP', en: 'en_US', zh: 'zh_CN' }[lang]} />
@@ -62,6 +65,12 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     <meta property="og:title" content={title + ' | ELIORA STUDIO'} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={cover} />
+    {social && <>
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta name="twitter:image" content={cover} />
+    </>}
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="preload"
@@ -80,6 +89,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
         } else if (old === 'en' || old === 'zh') location.replace('/' + old + '/' + location.hash)
       }
     </script>}
+    <Analytics />
   </head>
   <body class:list={{ home: !path, 'portrait-sale': portrait }}>
     <a class="skip" href="#main">
@@ -126,10 +136,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
               ))}
             </div>
           </details>
-          {portrait ? (
-            <span class="money">JPY</span>
-          ) : (
-            <div class="money">
+          {portrait && lang === 'ja' ? <span class="money">JPY</span> : <div class="money">
               <select
                 id="currency"
                 aria-label={t('表示通貨', 'Display currency', '显示币种')}
@@ -144,8 +151,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
               </select>
               <span aria-hidden="true">{currency}</span>
               <i></i>
-            </div>
-          )}
+            </div>}
           <a class="outline" href={url(lang, 'contact')}>
             {pages.contact}
           </a>
@@ -180,8 +186,8 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
             {['privacy', 'terms', 'ai-disclosure'].map((n) => (
               <a href={url(lang, n)}>{pages[n]}</a>
             ))}
-            <a href="/legal/tokusho/">
-              {t('特定商取引法に基づく表記', 'Commercial Disclosure (JP)', '特定商业交易法说明（日文）')}
+            <a href={url(lang,'legal/tokusho')}>
+              {t('特定商取引法に基づく表記', 'Sales & refunds', '交易与退款')}
             </a>
           </div>
           <div>
@@ -242,6 +248,12 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
           document.querySelectorAll<HTMLElement>('[data-price]').forEach((node) => {
             node.textContent = node.dataset[code.toLowerCase()]!
           })
+          document.querySelectorAll<HTMLAnchorElement>('a[href*="dream-portrait/"],a[href*="legal/tokusho/"],a[data-switch]').forEach(a=>{
+            const u=new URL(a.href)
+            if(explicit) u.searchParams.set('currency',code)
+            else u.searchParams.delete('currency')
+            a.href=u.href
+          })
           document.dispatchEvent(new Event('studio:currency'))
         }
         function restore() {
@@ -249,7 +261,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
           try {
             stored = localStorage.getItem(key)
           } catch {}
-          render(stored)
+          render(new URLSearchParams(location.search).get('currency') || stored)
         }
         selector.addEventListener('change', () => {
           try {

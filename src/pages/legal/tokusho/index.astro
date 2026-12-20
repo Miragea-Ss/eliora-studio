@@ -1,6 +1,7 @@
 ---
 import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
-import {sale, conditions as c} from '../../../data/portrait'
+import Conditions from '../../../components/DPconditions.astro'
+import {sale} from '../../../data/portrait'
 ---
 <ElioraDocLayout
   title="特定商取引法に基づく表記 ｜ Eliora"
@@ -49,19 +50,7 @@ import {sale, conditions as c} from '../../../data/portrait'
       <p>販売やサポートに関するご連絡は、フォームまたは上記メールをご利用ください。</p>
     </section>
 
-    <section>
-      <h2 id="portrait"><a href={sale.path}>Dream Portrait</a>（デジタル受注制作）</h2>
-      <p>{sale.status}。日本国内にお住まいの18歳以上のご本人が対象です。初回先着3名、お一人1セット。枠が埋まり次第終了します。</p>
-      <h3>商品内容とお支払い</h3>
-      <p>{c.item} AIと手作業による創作で、顔立ちや細部の完全な再現は保証できません。</p>
-      <p>お支払い総額は1セット{sale.amount}です。送料はかかりません。通信費はお客様のご負担です。事前相談は不要です。{c.payment}</p>
-      <h3>写真の提出・納期・納品</h3>
-      <p>{c.photos} 決済時にはGoogle ドライブで使用可能なメールアドレスをご指定ください。使用許可のあるご本人の写真に限ります。</p>
-      <p>{c.timing} {c.revision}</p>
-      <p>{c.privacy} <a href="/privacy/">プライバシーポリシー</a></p>
-      <h3>返品・キャンセル・返金</h3>
-      <p>{c.refund} 返金にはお支払い時の決済方法を使用します。反映時期は決済方法や決済事業者により異なります。</p>
-    </section>
+    <Conditions lang="ja" />
     <section>
       <h2 id="downloads">ダウンロード商品に関する販売条件</h2>
       <p>以下の各項目は、プロンプト集とワークフローのみに適用されます。</p>

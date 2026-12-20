@@ -49,16 +49,16 @@ export const contactCopy: Record<AtelierLang, ContactCopy> = {
     note:
       'Typical scope: reproducible pipelines, local bf16/fp16 stacks, API export, batch production — not one-off image requests.',
     offer:
-      'Fixed package: Reproducible Pipeline Package (ComfyUI), $5,000 (excl. tax; Japanese consumption tax applies only to Japan-based clients), 10 business days. One reproducible workflow, input and output spec, and a runbook. One revision included. One-off image generation is out of scope.',
+      'Reproducible Pipeline Package (ComfyUI), total including applicable taxes on request, 10 business days. One reproducible workflow, input and output spec, and a runbook. One revision included. One-off image generation is out of scope.',
     successTitle: 'Inquiry received',
     successLead:
       'Your message was sent to Miragea · Eliora.',
     successPoints: [
-      'We will send an automatic confirmation email that we received your inquiry.',
+      'No automatic confirmation is sent.',
       'A personal reply will follow within 3 business days.',
     ],
     formAutoreplyHint:
-      'We will send an automatic confirmation email that we received your inquiry. A personal reply will follow within 3 business days.',
+      'No automatic confirmation is sent. A personal reply will follow within 3 business days.',
     backHome: '← Back to Atelier home',
     fields: {
       name: 'Your name',
@@ -103,16 +103,16 @@ export const contactCopy: Record<AtelierLang, ContactCopy> = {
     note:
       '対象例：再現性のあるパイプライン、ローカルbf16/fp16運用、API化、バッチ量産 — 単発画像生成の依頼ではありません。',
     offer:
-      '定価: ComfyUI 再現パイプライン パッケージ、800,000円（税込880,000円）、納期10営業日。表示は税別価格。再現できるワークフロー1本、入出力の仕様、実行手順を納品する。修正1回を含む。単発の画像生成は対象外。',
+      '定価: ComfyUI 再現パイプライン パッケージ、880,000円（税込）、納期10営業日。再現できるワークフロー1本、入出力の仕様、実行手順を納品する。修正1回を含む。単発の画像生成は対象外。',
     successTitle: 'お問い合わせを受け付けました',
     successLead:
       'お問い合わせを送信しました。',
     successPoints: [
-      'お問い合わせ受付の自動返信メールをお送りします。',
-      '内容の本返信は3営業日以内にご連絡します。',
+      '自動返信はありません。',
+      '担当者から3営業日以内にご連絡します。',
     ],
     formAutoreplyHint:
-      'お問い合わせ受付の自動返信メールをお送りします。内容の本返信は3営業日以内にご連絡します。',
+      '自動返信はありません。担当者から3営業日以内にご連絡します。',
     backHome: '← アトリエホームへ',
     fields: {
       name: 'お名前',
@@ -156,14 +156,14 @@ export const contactCopy: Record<AtelierLang, ContactCopy> = {
     note:
       '适合：可复现管线、本地 bf16/fp16、API 化、批量生产 — 非单张图片定制。',
     offer:
-      '套餐：ComfyUI 可复现工作流套餐，价格面议（人民币标价，不含税；日本消费税仅适用于日本境内客户），10 个工作日。交付一条可复现工作流、输入输出规格和运行步骤。含 1 次修改。不含单张出图。',
+      '套餐：ComfyUI 可复现工作流套餐，含税总价请咨询，10 个工作日。交付一条可复现工作流、输入输出规格和运行步骤。含 1 次修改。不含单张出图。',
     successTitle: '咨询已受理',
     successLead: '您的咨询已成功提交。',
     successPoints: [
-      '我们会发送自动确认邮件，告知您咨询已收到。',
+      '不发送自动确认邮件。',
       '正式回复将在 3 个工作日内发出。',
     ],
-    formAutoreplyHint: '我们会发送自动确认邮件，告知您咨询已收到。正式回复将在 3 个工作日内发出。',
+    formAutoreplyHint: '不发送自动确认邮件。正式回复将在 3 个工作日内发出。',
     backHome: '← 返回工坊首页',
     fields: {
       name: '姓名',

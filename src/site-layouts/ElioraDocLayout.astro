@@ -1,4 +1,5 @@
 ---
+import Analytics from '../components/Analytics.astro'
 // Shared chrome for Eliora legal / post-purchase pages. Matches /skills/ look.
 import '../styles/eliora-skills.css';
 import '../styles/eliora-legal.css';
@@ -23,7 +24,8 @@ const { title, description, canonical, noindex = false } = Astro.props;
 {canonical && <link rel="canonical" href={canonical} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/assets/brand/brand-glow.css" />
-</head>
+  <Analytics />
+  </head>
 <body class="doc-body">
 
 <header class="chrome-logo">

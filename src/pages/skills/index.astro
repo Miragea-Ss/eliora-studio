@@ -1,4 +1,5 @@
 ---
+import Analytics from '../../components/Analytics.astro'
 // /skills/ — Visual Prompt Pro JA (Eliora).
 // Uses its own head (Eliora section look); does not use Layout.astro because the Miragea fixed header is replaced by the Eliora orb.
 import '../../styles/eliora-skills.css';
@@ -15,7 +16,8 @@ import '../../styles/eliora-skills.css';
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/assets/brand/brand-glow.css" />
 <script is:inline>document.documentElement.classList.add('js')</script>
-</head>
+  <Analytics />
+  </head>
 <body>
 
 <header class="chrome-logo">
@@ -218,7 +220,7 @@ import '../../styles/eliora-skills.css';
     <li class="row"><span class="n">T/02</span><span class="t">返金</span><span class="d">デジタル商品のため、提供後の返品・返金は原則としてお受けできません。条件の詳細は、<a href="/legal/tokusho/">特定商取引法に基づく表記</a>をご覧ください。</span></li>
     <li class="row"><span class="n">T/03</span><span class="t">サポートの範囲</span><span class="d">ご質問の範囲・期間・更新の方針を、販売開始時にご案内します。</span></li>
     <li class="row"><span class="n">T/04</span><span class="t"><a href="/legal/tokusho/">特定商取引法に基づく表記</a></span><span class="d">販売事業者、価格、お支払い、お引き渡し、返品・キャンセルの条件を記載しています。</span></li>
-    <li class="row"><span class="n">T/05</span><span class="t"><a href="/atelier/ja/contact/">お問い合わせ</a></span><span class="d">ご購入前のご質問・ご購入後のお困りごとは、お問い合わせフォームから。受付の自動返信のあと、3営業日以内にお返事します。</span></li>
+    <li class="row"><span class="n">T/05</span><span class="t"><a href="/atelier/ja/contact/">お問い合わせ</a></span><span class="d">ご購入前のご質問・ご購入後のお困りごとは、お問い合わせフォームから。3営業日以内にお返事します。</span></li>
   </ul>
 </section>
 
@@ -233,7 +235,7 @@ import '../../styles/eliora-skills.css';
 <details class="rv"><summary>出力の例は、スキルを使った結果ですか。</summary><div class="a">いいえ。ワークフロー（JSON）の出力例で、1段目と仕上げ後を並べたものです。スキルの効果を示す比較ではありません。</div></details>
 <details class="rv"><summary>領収書やインボイスは。</summary><div class="a">価格は総額でのご案内です。適格請求書（インボイス）は発行しません。</div></details>
 <details class="rv"><summary>1本だけ選べますか。</summary><div class="a">はい。単品でもお求めいただけます。</div></details>
-<details class="rv"><summary>購入前に質問できますか。</summary><div class="a">はい。<a href="/atelier/ja/contact/">お問い合わせフォーム</a>からどうぞ。送信後すぐに受付の自動返信メールが届き、3営業日以内にお返事します。</div></details>
+<details class="rv"><summary>購入前に質問できますか。</summary><div class="a">はい。<a href="/atelier/ja/contact/">お問い合わせフォーム</a>からどうぞ。3営業日以内にお返事します。</div></details>
   </div>
 </section>
 

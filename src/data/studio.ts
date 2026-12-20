@@ -29,8 +29,8 @@ export function catalog(lang: Lang) {
   const t = localize(lang)
   const plans: Record<string, Plan> = {
     portrait: {
-      name: t('ドリームポートレート', 'Dream Portrait', '梦幻肖像'),
-      content: t('厳選画像5枚', '5 selected portraits', '精选肖像 5 张'),
+      name: t('Dream Portrait', 'Dream Portrait', '梦幻肖像'),
+      content: t('同じスタイルで表情違いの5枚', '5 expressions in one style', '同一风格，5 张不同表情的肖像'),
       price: prices.portrait,
       status: 'direct',
     },
@@ -38,7 +38,7 @@ export function catalog(lang: Lang) {
       name: t('憧れの旅', 'Dream Travel', '梦想旅行'),
       content: t('3ロケーション・画像15枚', '15 images across 3 locations', '3 个地点，15 张图片'),
       price: prices.travel,
-      status: lang === 'ja' ? 'soon' : 'consult',
+      status: 'soon',
     },
     wedding: {
       name: t('夢のウェディング', 'Dream Wedding', '梦幻婚礼'),
@@ -66,7 +66,7 @@ export function catalog(lang: Lang) {
         '图片、音乐及 60 至 90 秒影片',
       ),
       price: prices.weddingFilm,
-      status: 'soon',
+      status: 'consult',
     },
     bespoke: {
       name: t('オーダーメイド作品', 'Bespoke Life Experience', '人生故事定制'),

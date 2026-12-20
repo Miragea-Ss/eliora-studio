@@ -2,11 +2,15 @@
 import { catalog, localize, url, email, type Lang } from '../../data/studio'
 const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
+import {orderMode} from '../../data/pricing'
 import Price from './Price.astro'
 const { items, plans } = catalog(lang)
-const enquiries = items.filter(
-  (item) => lang !== 'ja' || !item.plans.length || item.plans.some((id) => plans[id].status === 'consult'),
+const eligible = items.filter(
+  (item) => !item.plans.length || item.plans.some((id) => orderMode(id,plans[id].price.JPY)!=='direct'),
 )
+// Keep photo and film enquiries separate, including links from the pricing table.
+const enquiries = eligible.flatMap(item => item.plans.length < 2 ? [item] :
+  item.plans.map(id=>({...item,slug:id==='weddingFilm'?'wedding-film':item.slug,label:plans[id].name,plans:[id]})))
 ---
 
 <div class="contact">
@@ -103,6 +107,11 @@ const enquiries = items.filter(
       {t('相談文をご確認ください', 'Review your draft', '确认草稿')}
       <textarea rows="8" id="preview" readonly></textarea>
     </label>
+    <p>{t(
+      'まだ送信されていません。アプリが開かない場合は本文をコピーし、下記の宛先へウェブメールから送信してください。写真の添付は不要です。',
+      'Your draft has not been sent. If the app does not open, copy the message into webmail and send it to the address below. No photos needed.',
+      '草稿尚未发送。如应用无法打开，请复制正文，通过网页版邮箱发送至下方地址。无需附照片。',
+    )}</p>
     <div class="actions">
       <a class="button" id="mail" href={'mailto:' + email}>
         {t('メールアプリを開く', 'Open email app', '打开邮件应用')}
@@ -131,7 +140,7 @@ const enquiries = items.filter(
   const choice = document.querySelector<HTMLSelectElement>('#choice')
   if (choice) {
     const params = new URLSearchParams(location.search)
-    choice.value = params.get('experience') || ''
+    choice.value = params.get('plan')==='weddingFilm' ? 'wedding-film' : params.get('experience') || ''
     if (choice.selectedIndex < 0) choice.selectedIndex = 0
     const form = document.querySelector<HTMLFormElement>('#draft')!
     const ready = document.querySelector<HTMLElement>('#ready')!
