@@ -25,7 +25,7 @@ export function copy(lang: Lang) {
       '为自己、为伴侣，也为一家人。我们以您的照片为起点，借助 AI 将向往的旅行和人生的重要时刻创作成肖像与短片。',
     ),
     note: t(
-      'Dream Portrait は円払いです。作例と仕上がりの比率を選べます。',
+      'Dream Portrait は、日本語ページでは円で決済します。作例と仕上がりの比率を選べます。',
       'Prices include tax. Check the payment currency and total before ordering.',
       '价格为含税总价。请在下单前核对结算币种与总额。',
     ),
@@ -47,8 +47,8 @@ export function copy(lang: Lang) {
         t('想いを伝える', 'Share your vision', '分享构想'),
         t(
           'Dream Portrait は好きな作例を選んで、相談なしでお支払いへ。写真は決済後の専用案内をお待ちください。その他のご相談は文章だけで承ります。',
-          'Start with words alone. Please wait for a secure handover method and consent check before sharing photos.',
-          '先用文字交流。确认安全传输方式及授权前，请勿发送照片。',
+          'For Dream Portrait, choose a style and pay without an enquiry. Please wait for the instructions sent after checkout before sharing photos. Other enquiries start with words alone.',
+          '梦幻肖像可直接选择风格并付款，无需咨询。请等付款后收到的指引再提交照片。其他咨询先用文字交流即可。',
         ),
       ],
       [
@@ -62,9 +62,9 @@ export function copy(lang: Lang) {
       [
         t('作品を受け取る', 'Receive your work', '接收作品'),
         t(
-          '仕上がりを確認し、事前に合意した形式と方法で画像や映像をお届けする予定です。',
-          'After review, the planned final step is digital delivery in the format agreed with you.',
-          '确认成品后，计划按事先约定的格式和方式交付数字作品。',
+          '仕上がりを確認し、事前に合意した形式と方法で画像や映像をお届けします。',
+          'After review, we deliver your images or film digitally, in the format and way agreed with you.',
+          '确认成品后，按事先约定的格式和方式交付图片或影片。',
         ),
       ],
     ],

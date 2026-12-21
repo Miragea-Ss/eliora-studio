@@ -122,7 +122,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
         )}
         {detail !== bespoke && (
           <p>
-            <a href={link('experiences/' + bespoke.slug)}>{bespoke.label}</a>
+            <a class="textLink" href={link('experiences/' + bespoke.slug)}>{t('フルオーダーメイドのご案内','Explore Bespoke Experience','了解专属定制')}<Arrow /></a>
           </p>
         )}
         {detail.slug==='life-anniversary' && <p class="fine">{t('家族や世代をまたぐ場面はオーダーメイドで承ります。18歳以上のご本人1人で、既存の作例から選ぶ場合はこちら。','Family scenes are bespoke commissions. For a solo portrait of yourself (18+), choose an existing style.','家庭合影可专属定制。年满18岁且仅制作本人肖像，也可从现有风格中选择。')} <a class="textLink" href={link('dream-portrait')}>{plans.portrait.name} · <Price plan={plans.portrait} {lang}/></a></p>}
@@ -344,12 +344,13 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   )}
   {path === 'contact' && (
     <div class="wrap">
-      {lang === 'ja' && (
-        <p>
-          Dream Portrait
-          は事前相談不要です。ウェディング、ハネムーン、短編映画は、こちらで先にご相談いただけます。オーダーメイド作品はご相談から承ります。
-        </p>
-      )}
+      <p>
+        {t(
+          'Dream Portrait は事前相談不要です。ウェディング、ハネムーン、短編映画は、こちらで先にご相談いただけます。オーダーメイド作品はご相談から承ります。',
+          'Dream Portrait needs no prior enquiry. For weddings, honeymoons and short films, you may enquire here first. Bespoke commissions start with an enquiry.',
+          '梦幻肖像无需事先咨询。婚礼、蜜月和短片可先在此咨询。专属定制作品从咨询开始。',
+        )}
+      </p>
       <a class="button" href={orderPath('portrait')}>
         {purchaseLabel}
         <Arrow />
@@ -397,6 +398,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
  .row .startOrder { text-decoration:none; margin:0; display:inline-flex; padding:9px 13px; background:var(--gold); color:#191613; border-radius:4px; font-weight:600; min-height:44px;align-items:center }
  .row a:not(.startOrder) { display:inline-flex;align-items:center;min-height:44px;padding:6px 0; }
  .row > div:first-child { min-width:0;overflow-wrap:anywhere }
+ :global(a[href^="mailto:"]) { white-space: nowrap; }
  .row .travelView {display:inline-flex;align-items:center;min-height:44px;line-height:1.35;max-width:145px}
  .row small { max-width:145px; margin-left:auto; }
  .guideNote { font-size:14px; line-height:1.7; padding:12px 0; }
