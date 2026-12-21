@@ -3,6 +3,7 @@ import { catalog, localize, url, email, type Lang } from '../../data/studio'
 const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
 import {orderMode} from '../../data/pricing'
+import settings from '../../data/catalog.json'
 import Price from './Price.astro'
 const { items, plans } = catalog(lang)
 const eligible = items.filter(
@@ -21,7 +22,7 @@ const enquiries = eligible.flatMap(item => item.plans.length < 2 ? [item] :
       '请用文字描述你的想法。请勿发送照片或分享链接。',
     )}
   </p>
-  <form id="draft" autocomplete="off">
+  <form data-themes={JSON.stringify(Object.fromEntries(Object.entries(settings).filter(([,p])=>p.route!=="direct").map(([id,p])=>[id,Object.fromEntries(p.themes.map(o=>[o[0],o[{ja:1,en:2,zh:3}[lang]]]))])))} id="draft" autocomplete="off">
     <label>
       {t('ご希望の体験', 'Experience', '体验')}
       <select id="choice">
@@ -143,6 +144,10 @@ const enquiries = eligible.flatMap(item => item.plans.length < 2 ? [item] :
     choice.value = params.get('plan')==='weddingFilm' ? 'wedding-film' : params.get('experience') || ''
     if (choice.selectedIndex < 0) choice.selectedIndex = 0
     const form = document.querySelector<HTMLFormElement>('#draft')!
+    const seed=JSON.parse(form.dataset.themes!)[params.get('plan')||'']?.[params.get('theme')||'']
+    const wishes=form.querySelector('textarea')!
+    if(typeof seed==='string')wishes.value=seed
+    choice.addEventListener('change',()=>{if(wishes.value===seed)wishes.value=''})
     const ready = document.querySelector<HTMLElement>('#ready')!
     const body = document.querySelector<HTMLTextAreaElement>('#preview')!
     const feedback = document.querySelector<HTMLElement>('#feedback')!

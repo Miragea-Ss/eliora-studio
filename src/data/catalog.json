@@ -1,0 +1,311 @@
+{
+  "portrait": {
+    "price": {
+      "JPY": 4980,
+      "USD": 35,
+      "CNY": 230
+    },
+    "links": {
+      "JPY": "PORTRAIT_PAYMENT_LINK",
+      "USD": "PORTRAIT_PAYMENT_LINK_USD",
+      "CNY": "PORTRAIT_PAYMENT_LINK_CNY"
+    },
+    "themes": [
+      [
+        "P49",
+        "青緑のまなざし",
+        "Crystal Veil",
+        "水晶面纱"
+      ],
+      [
+        "G39",
+        "最後のワルツ",
+        "Last Waltz",
+        "最后的华尔兹"
+      ],
+      [
+        "P502",
+        "黒髪と琥珀",
+        "Amber Silk",
+        "琥珀丝绸"
+      ],
+      [
+        "G64",
+        "雪明かりの湖",
+        "Snowlight",
+        "雪光湖畔"
+      ],
+      [
+        "P491",
+        "金の蝶と星灯り",
+        "Butterfly Nocturne",
+        "金蝶与星光"
+      ]
+    ],
+    "groups": [
+      "quick"
+    ],
+    "route": "direct",
+    "limit": 10
+  },
+  "travel": {
+    "price": {
+      "JPY": 9800,
+      "USD": 65,
+      "CNY": 450
+    },
+    "links": {
+      "JPY": "TRAVEL_PAYMENT_LINK_JPY",
+      "USD": "TRAVEL_PAYMENT_LINK_USD",
+      "CNY": "TRAVEL_PAYMENT_LINK_CNY"
+    },
+    "themes": [
+      [
+        "alps",
+        "スイスの山と湖",
+        "Swiss peaks and lakes",
+        "瑞士雪山与湖泊"
+      ],
+      [
+        "italy",
+        "イタリアの街角",
+        "Italian old towns",
+        "意大利古城漫步"
+      ],
+      [
+        "nile",
+        "ナイル川の夕暮れ",
+        "Sunset on the Nile",
+        "尼罗河日落"
+      ],
+      [
+        "island",
+        "地中海の島めぐり",
+        "Mediterranean islands",
+        "地中海跳岛之旅"
+      ],
+      [
+        "custom",
+        "好きな3地点",
+        "Three places of your choice",
+        "自选三个地点"
+      ]
+    ],
+    "groups": [
+      "quick"
+    ],
+    "route": "direct"
+  },
+  "wedding": {
+    "price": {
+      "JPY": 19800,
+      "USD": 135,
+      "CNY": 900
+    },
+    "links": {
+      "JPY": "WEDDING_PAYMENT_LINK_JPY",
+      "USD": "WEDDING_PAYMENT_LINK_USD",
+      "CNY": "WEDDING_PAYMENT_LINK_CNY"
+    },
+    "themes": [
+      [
+        "paris",
+        "パリの街並み",
+        "Parisian streets",
+        "巴黎街景"
+      ],
+      [
+        "kyoto",
+        "京都の和装",
+        "Kyoto in kimono",
+        "京都和服婚礼"
+      ],
+      [
+        "como",
+        "コモ湖の庭園",
+        "Lake Como gardens",
+        "科莫湖花园"
+      ],
+      [
+        "castle",
+        "ヨーロッパの古城",
+        "European castle",
+        "欧洲古堡"
+      ],
+      [
+        "heritage",
+        "伝統の婚礼",
+        "Cultural wedding",
+        "传统婚礼"
+      ]
+    ],
+    "groups": [
+      "wedding",
+      "quick"
+    ],
+    "route": "both",
+    "proofDays": 7,
+    "deliveryDays": 5
+  },
+  "honeymoon": {
+    "price": {
+      "JPY": 29800,
+      "USD": 200,
+      "CNY": 1350
+    },
+    "links": {
+      "JPY": "HONEYMOON_PAYMENT_LINK_JPY",
+      "USD": "HONEYMOON_PAYMENT_LINK_USD",
+      "CNY": "HONEYMOON_PAYMENT_LINK_CNY"
+    },
+    "themes": [
+      [
+        "maldives",
+        "モルディブの水上ヴィラ",
+        "Maldives water villas",
+        "马尔代夫水上别墅"
+      ],
+      [
+        "amalfi",
+        "アマルフィの海岸",
+        "Amalfi Coast",
+        "阿马尔菲海岸"
+      ],
+      [
+        "tuscany",
+        "トスカーナの丘",
+        "Tuscan hills",
+        "托斯卡纳山丘"
+      ],
+      [
+        "swiss",
+        "スイスの山岳鉄道",
+        "Swiss mountain railway",
+        "瑞士高山列车"
+      ]
+    ],
+    "groups": [
+      "wedding",
+      "quick"
+    ],
+    "route": "both",
+    "proofDays": 7,
+    "deliveryDays": 5
+  },
+  "cinema": {
+    "price": {
+      "JPY": 39800,
+      "USD": 265,
+      "CNY": 1800
+    },
+    "links": {
+      "JPY": "CINEMA_PAYMENT_LINK_JPY",
+      "USD": "CINEMA_PAYMENT_LINK_USD",
+      "CNY": "CINEMA_PAYMENT_LINK_CNY"
+    },
+    "themes": [
+      [
+        "noir",
+        "フィルム・ノワール",
+        "Film noir",
+        "黑色电影"
+      ],
+      [
+        "romance",
+        "大人のロマンス",
+        "A love story",
+        "浪漫爱情"
+      ],
+      [
+        "fantasy",
+        "幻想の旅",
+        "Fantasy adventure",
+        "奇幻之旅"
+      ],
+      [
+        "memoir",
+        "思い出の一日",
+        "A day to remember",
+        "难忘的一天"
+      ]
+    ],
+    "groups": [
+      "movie",
+      "quick"
+    ],
+    "route": "both",
+    "proofDays": 10,
+    "deliveryDays": 5
+  },
+  "weddingFilm": {
+    "price": {
+      "JPY": 79800,
+      "USD": 535,
+      "CNY": 3600
+    },
+    "links": {},
+    "themes": [
+      [
+        "vows",
+        "誓いの瞬間",
+        "Wedding vows",
+        "婚礼誓言"
+      ],
+      [
+        "journey",
+        "出会いから結婚まで",
+        "From first date to wedding",
+        "从相识到婚礼"
+      ]
+    ],
+    "groups": [
+      "movie",
+      "wedding"
+    ],
+    "route": "consult"
+  },
+  "bespoke": {
+    "price": {
+      "JPY": 150000,
+      "USD": 1000,
+      "CNY": 6800
+    },
+    "links": {},
+    "themes": [
+      [
+        "family",
+        "誕生日・結婚記念日",
+        "Birthdays & anniversaries",
+        "生日与结婚纪念日"
+      ],
+      [
+        "future",
+        "未来都市の自分",
+        "In a future city",
+        "未来之城的自己"
+      ],
+      [
+        "milestone",
+        "成人式の記念",
+        "Coming of age",
+        "成人礼纪念"
+      ],
+      [
+        "orbit",
+        "宇宙から望む地球",
+        "Earth from orbit",
+        "太空中的地球"
+      ],
+      [
+        "history",
+        "歴史ファンタジー",
+        "Historical fantasy",
+        "历史幻想"
+      ]
+    ],
+    "groups": [
+      "special"
+    ],
+    "route": "consult"
+  }
+}

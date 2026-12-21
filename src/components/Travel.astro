@@ -1,0 +1,57 @@
+---
+import settings from '../data/catalog.json'
+import {travelFor} from '../data/travel'
+import {catalog,localize,url,type Lang} from '../data/studio'
+import {marketFor,formatPrice} from '../data/pricing'
+const {lang,order=false}=Astro.props as {lang:Lang;order?:boolean}
+const t=localize(lang)
+const plan=catalog(lang).plans.travel
+const total=formatPrice(plan,lang,marketFor(lang).currency)
+const payment=travelFor(lang)
+---
+<section class="trip" id="travel">
+  <h2>{plan.name} · {total}</h2>
+  <p>{t('3地点で合計15枚のデジタル画像を制作します。お支払いは一括です。写真とご希望の3地点の提出方法を決済時のメールアドレスへお送りします。写真はメールに添付しないでください。','You’ll receive 15 digital images across three locations. Pay once. We’ll email instructions for sharing your photos and three destinations. Please do not email photos.','一次付款，获得三个地点的共 15 张数字图片。我们会向付款邮箱发送提交照片和三个目的地的说明。请勿通过邮件发送照片。')}</p>
+  <p>{t('写真と希望地の確認後5営業日以内に初稿、初稿承認後5営業日以内に納品します。','We’ll send a first proof within 5 business days of confirming your photos and destinations. You’ll receive the finished images within 5 business days of approving the proof.','确认照片和目的地后 5 个工作日内提供初稿，您确认初稿后 5 个工作日内交付成品。')}</p>
+  <p>{t('初稿承認前は全額返金します。承認後はお客様都合による返金は原則お受けできません。','You can cancel for a full refund before approving the proof. After approval, we generally cannot offer refunds for a change of mind.','确认初稿前可取消并获得全额退款。确认后原则上不因个人原因退款。')}</p>
+  {order && <p><a href={url(lang,'legal/tokusho')+'#travel'}>{t('販売条件','Sales terms','交易说明')}</a> · <a href={url(lang,'terms')}>{t('利用規約','Terms','服务条款')}</a> · <a href={url(lang,'privacy')}>{t('プライバシー','Privacy','隐私政策')}</a></p>}
+  {order && payment && <p class="fixed">{t("決済通貨・総額","Checkout total","结算总价")} <strong>{total}</strong> · {t("表示通貨を変えても同じです。","Changing the display currency does not change this amount.","切换显示币种不会改变结算金额。")}</p>}
+  {order && payment && <form action={payment} method="get">
+    <label>{t("旅のテーマ","Travel theme","旅行主题")}
+     <select class="theme" name="client_reference_id">
+      <option value="travel_later">{t("あとで選ぶ","Decide later","稍后选择")}</option>
+      {settings.travel.themes.map(o=><option value={"travel_"+o[0]}>{o[{ja:1,en:2,zh:3}[lang]]}</option>)}
+     </select>
+    </label>
+    <p>{t("納品連絡用のメールアドレスを決済画面でご入力ください。","Enter your delivery email at checkout.","请在付款页面填写接收作品的邮箱。")}</p>
+    <input type="hidden" name="locale" value={lang}/>
+    <label><input type="checkbox" data-agree={t("内容をご確認のうえ、同意欄にチェックを入れてください。","Please review the terms and tick the box to continue.","请阅读并勾选同意条款后再继续。")} autocomplete="off" required/> {t('納期・返金条件・利用規約・支払総額を確認し、同意します。','I agree to the delivery schedule, refund policy, terms and total shown here.','我已确认并同意交付时间、退款规则、服务条款及结算总价。')}</label>
+    <button type="submit">{t('支払いへ進む','Continue to payment','前往支付')} · {total}</button>
+  </form>}
+</section>
+<script>
+ for(const field of document.querySelectorAll<HTMLInputElement>('input[data-agree]')){
+   field.addEventListener('invalid',()=>field.setCustomValidity(field.checked?'':field.dataset.agree!))
+   field.addEventListener('change',()=>field.setCustomValidity(''))
+ }
+ const select=document.querySelector<HTMLSelectElement>('.trip .theme')
+ if(select){
+  const query=new URL(location.href);const theme='travel_'+query.searchParams.get('theme')
+  if([...select.options].some(o=>o.value===theme))select.value=theme
+  const consent=select.form!.querySelector<HTMLInputElement>('input[type=checkbox]')!
+  const sync=()=>{
+   consent.checked=false
+   const name=select.value.slice(7)
+   document.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach(a=>{const u=new URL(a.href);u.searchParams.set('theme',name);a.href=u.href})
+  }
+  select.onchange=sync;window.addEventListener('pageshow',sync);sync()
+ }
+</script>
+<style>
+.trip .fixed{color:var(--gold);border-block:1px solid #d3ba9240;padding:10px 0}.trip select{display:block;width:100%;color:#fff;background:#1d1c21;border:1px solid #ccbb9875;min-height:46px;padding:8px;font-size:16px}
+.trip{width:100%;font-size:15px;line-height:1.7;overflow-wrap:anywhere;padding:18px 0}
+.trip h2{font-size:22px;line-height:1.4;color:var(--gold,#dfc094)}
+.trip p{margin:.7em 0}.trip a{text-decoration:underline}
+.trip button{display:block;background:#ead2ab;color:#171414;min-height:48px;border-radius:4px;padding:12px 18px;margin-top:14px;cursor:pointer;font-weight:600;width:100%}
+.trip label{display:block;cursor:pointer}.trip input{appearance:auto;width:18px;height:18px;vertical-align:middle}
+</style>

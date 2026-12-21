@@ -10,16 +10,8 @@ const markets = {
 const defaultRegion = { ja: 'JP', en: 'US', zh: 'CN' } as const
 export const marketFor = (lang: Lang) => markets[defaultRegion[lang]]
 
-// Independent estimates per market, not exchange rates.
-export const prices = {
-  portrait: { JPY: 4980, USD: 35, CNY: 230 },
-  travel: { JPY: 9800, USD: 65, CNY: 450 },
-  wedding: { JPY: 19800, USD: 135, CNY: 900 },
-  honeymoon: { JPY: 29800, USD: 200, CNY: 1350 },
-  cinema: { JPY: 39800, USD: 265, CNY: 1800 },
-  weddingFilm: { JPY: 79800, USD: 535, CNY: 3600 },
-  bespoke: { JPY: 150000, USD: 1000, CNY: 6800 },
-} satisfies Record<string, Record<Currency, number>>
+import catalog from './catalog.json'
+export const prices = Object.fromEntries(Object.entries(catalog).map(([id,p])=>[id,p.price])) as Record<keyof typeof catalog, Record<Currency,number>>
 
 export function formatPrice(
   plan: { price: Record<Currency, number>; from?: boolean },
@@ -40,12 +32,11 @@ export function formatPrice(
   return lang === 'en' ? 'From ' + amount : amount + (lang === 'ja' ? '〜' : ' 起')
 }
 
-// Routing follows the product, independent of display currency.
-export function orderMode(id: string, yen: number) {
-  if (id === 'bespoke' || yen >= 70000) return 'consult'
-  if (yen <= 10000) return 'direct'
-  if (yen <= 30000 || id === 'cinema') return 'both'
-  return 'consult'
+// Explicit release policy, independent of the comparison currency.
+export function orderMode(id:string, yen:number):'direct'|'consult'|'both' {
+  if (id==='bespoke' || yen>=70000) return 'consult'
+  const route=catalog[id as keyof typeof catalog]?.route
+  return route==='direct'||route==='both'?route:'consult'
 }
 
 // After approval and before full delivery the buyer keeps one portrait.

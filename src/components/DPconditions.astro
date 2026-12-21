@@ -1,13 +1,13 @@
 ---
 import { localize, url, email, type Lang } from '../data/studio'
-import {partialRefund} from '../data/pricing'
+import {prices,partialRefund} from '../data/pricing'
 import { saleLabel } from '../data/portrait'
 const {lang} = Astro.props as {lang:Lang}
 const t=localize(lang)
 ---
 <section class="dpterms" id="portrait">
   <h2>{t('Dream Portrait の販売条件','Dream Portrait · Sales and refunds','梦幻肖像 · 交易与退款说明')}</h2>
-  <p>{saleLabel(lang)} · {t('1人1セット、税込総額','One set per person. Total including tax','每人限一套，含税总价')} JPY 4,980 / US$35 / CN¥230</p>
+  <p>{saleLabel(lang)} · {t('1人1セット、税込総額','One set per person. Total including tax','每人限一套，含税总价')} JPY {prices.portrait.JPY.toLocaleString('en-US')} / US${prices.portrait.USD} / CN¥{prices.portrait.CNY}</p>
   <p>{t('18歳以上のご本人1名。衣装・舞台・比率は各1種類。個人用JPEG 5枚（sRGB、透かしなし）。印刷物の発送、動画、商用利用、再販売は含みません。','One adult aged 18 or older, one outfit, setting and aspect ratio. Five watermark-free sRGB JPEGs for personal use. No physical delivery, video, commercial use or resale.','仅限年满18岁的本人。服装、场景和比例各一种，交付五张无水印的 sRGB JPEG 供个人使用。不含实物、视频、商用或转售权。')}</p>
   <h3>{t('お支払いと写真の提出','Payment and photos','付款与照片提交')}</h3>
   <p>{t('注文時にStripeで一括前払い。定期購入・送料なし。通信料はお客様負担です。決済時のメールアドレスへ専用のGoogle ドライブをご案内します。本人のGoogle アカウントと、利用許可のある正面・斜めを含む写真2〜3枚が必要です。写真はメール添付不可。','One advance payment via Stripe. No subscription or shipping fee. Your internet charges apply. We send a private Google Drive invitation to your payment email. You need your own Google account and 2–3 permitted photos of yourself, including front and angled views. Do not email photos.','通过 Stripe 一次性预付，无订阅或运费。网络费用自理。我们会向付款邮箱发送专属 Google 云端硬盘邀请。请使用本人的 Google 账号提交2至3张获授权的本人照片，含正面及侧前方。请勿通过邮件发送照片。')}</p>

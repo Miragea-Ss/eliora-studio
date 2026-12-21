@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import assert from 'node:assert/strict'
 
+const catalog=JSON.parse(readFileSync(new URL('../src/data/catalog.json',import.meta.url),'utf8'))
+const seen=new Set()
 const root = process.argv[2] || 'dist'
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const base = 'https://eliora-studio.com'
@@ -24,12 +26,13 @@ assert.doesNotMatch(
 )
 const acceptingOrders = process.env.PORTRAIT_SALE_STATE
   ? process.env.PORTRAIT_SALE_STATE === 'open'
-  : read('pricing/index.html').includes('初回3名限定・受付中')
+  : sale.includes('件まで・受付中')
 for (const prefix of ['', 'en/', 'zh/']) {
   const order = read(prefix + 'dream-portrait/index.html')
   const legal = read(prefix + 'legal/tokusho/index.html')
   const pricing = read(prefix + 'pricing/index.html')
-  const enabled = acceptingOrders && !prefix
+  const enabled = acceptingOrders && (!prefix || order.includes('data-link='))
+  assert.ok(order.includes('id="currency"') && order.includes('class="policyLink"'))
   assert.ok(order.includes('Content-Security-Policy') && order.includes('script-src'))
   assert.doesNotMatch(order, /<script(?![^>]*\bsrc=)|type="file"|sk_live_|sk_test_|buy\.stripe\.com\/test_/i)
   assert.match(order, /<input[^>]*type="checkbox"[^>]*required/)
@@ -51,7 +54,9 @@ for (const prefix of ['', 'en/', 'zh/']) {
   for (const name of ['wedding','honeymoon','cinema','weddingFilm','bespoke']) {
     assert.ok(pricing.includes('plan='+name),name)
   }
-  assert.equal(pricing.includes('href="#try-cinema"'),false)
+  assert.equal((pricing.match(/data-plan="/g)||[]).length,7)
+  assert.doesNotMatch(pricing,/直接購入は準備中|Direct checkout coming soon|直接支付筹备中|#try-/)
+  assert.equal(Object.values(catalog).reduce((n,p)=>n+p.themes.length,0),30)
   assert.doesNotMatch(pricing, /href="#try-(weddingFilm|bespoke)"/)
 }
 assert.ok(sale.includes('Google ドライブ') && sale.includes('AIによるイメージ'))
@@ -89,7 +94,18 @@ for (const file of pages) {
   assert.equal(html.match(/hreflang=/g)?.length, 4, file)
   assert.equal(html.match(/<h1[ >]/g)?.length, 1, file)
   assert.ok(html.includes('property="og:image"'), file)
-  if (file !== "dream-portrait/index.html") assert.doesNotMatch(html, /type="file"|buy\.stripe\.com|<script src="https?:/)
+  assert.doesNotMatch(html,/type="file"|<script src="https?:|buy\.stripe\.com\/test_/)
+  const direct = /^(en\/|zh\/)?(dream-portrait|experiences\/(?:dream-travel|dream-wedding|dream-honeymoon|personal-cinema|cultural-wedding))\/index\.html$/.test(file)
+  if(!direct) assert.doesNotMatch(html,/buy\.stripe\.com/)
+  const targets = [...html.matchAll(/(?:action|data-link)="(https:\/\/buy\.stripe\.com\/[^"]+)"/g)]
+  assert.ok(targets.length<=1,file)
+  for(const [,target] of targets){
+    assert.match(target,/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/)
+    if(file.includes('cultural-wedding'))assert.ok(read(file.replace('cultural-wedding','dream-wedding')).includes(target),file)
+    else assert.ok(!seen.has(target),file)
+    if(!file.includes('cultural-wedding'))seen.add(target)
+    if(file.includes('dream-travel'))assert.ok(html.includes('type="checkbox"') && html.includes('required') && html.includes('#travel'))
+  }
   assert.equal(html.match(/class="brand-moon-logo"/g)?.length, 2, file)
   assert.ok(html.includes('href="/assets/brand/brand-glow.css"'), file)
   assert.ok(html.includes(file.endsWith('dream-portrait/index.html') ? 'https://eliora-studio.com/media/' : 'https://eliora-studio.com/media/experiences.jpg'), file)
@@ -101,10 +117,7 @@ for (const file of pages) {
   const amounts = Array.from(
     html.matchAll(/data-price data-jpy="([^"]+)" data-usd="([^"]+)" data-cny="([^"]+)">([^<]+)/g),
   )
-  const table = [
-    [4980, 35, 230], [9800, 65, 450], [19800, 135, 900], [29800, 200, 1350],
-    [39800, 265, 1800], [79800, 535, 3600], [150000, 1000, 6800],
-  ]
+  const table = Object.values(catalog).map(p=>[p.price.JPY,p.price.USD,p.price.CNY])
   for (const [, j, u, c, shown] of amounts) {
     assert.equal(shown, [j, u, c][market], file)
     assert.ok((j.includes('JP¥') || j.includes('円')) && u.includes('US$') && c.includes('CN¥'), file)
@@ -140,6 +153,7 @@ for (const file of pages) {
   if (file.endsWith('experiences/index.html')) assert.equal(html.match(/class="edition"/g)?.length, 7, file)
   if (file.endsWith('contact/index.html')) assert.ok(html.includes('mailto:eliora-studio@outlook.com'), file)
 }
+if(acceptingOrders)assert.equal(seen.size,15,'Expected 15 distinct payment destinations')
 assert.equal(errors.length, 0, errors.join('\n'))
 console.log('OK', {
   html: pages.length,

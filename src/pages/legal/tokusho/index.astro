@@ -1,5 +1,7 @@
 ---
 import ElioraDocLayout from '../../../site-layouts/ElioraDocLayout.astro';
+import Commission from '../../../components/Commission.astro'
+import Travel from '../../../components/Travel.astro'
 import Conditions from '../../../components/DPconditions.astro'
 import {sale} from '../../../data/portrait'
 ---
@@ -11,7 +13,7 @@ import {sale} from '../../../data/portrait'
   <header class="doc-hero">
     <div class="crumb"><a href="/">ELIORA STUDIO</a><i>/</i><span class="cur">特定商取引法</span></div>
     <h1 class="doc-title">特定商取引法に基づく表記</h1>
-    <p><a href="#portrait">Dream Portrait（{sale.status}）</a>と<a href="#downloads">既存のダウンロード商品</a>には、それぞれ異なる納期・キャンセル条件が適用されます。その他のパーソナル作品の決済は受け付けていません。</p>
+    <p><a href="#portrait">Dream Portrait（{sale.status}）</a>と<a href="#downloads">既存のダウンロード商品</a>には、それぞれ異なる納期・キャンセル条件が適用されます。<a href="#travel">憧れの旅の納期と返金条件</a>もご確認ください。</p>
     <p class="doc-kicker">販売事業者：Eliora（個人事業主）<br />サイト：<a href="https://eliora-studio.com/">https://eliora-studio.com</a></p>
     <p class="doc-lead">本ページは、通信販売における表示事項を定める特定商取引法に基づく表記です。</p>
   </header>
@@ -51,6 +53,10 @@ import {sale} from '../../../data/portrait'
     </section>
 
     <Conditions lang="ja" />
+    <Travel lang="ja"/>
+    <Commission id="wedding" lang="ja"/>
+    <Commission id="honeymoon" lang="ja"/>
+    <Commission id="cinema" lang="ja"/>
     <section>
       <h2 id="downloads">ダウンロード商品に関する販売条件</h2>
       <p>以下の各項目は、プロンプト集とワークフローのみに適用されます。</p>

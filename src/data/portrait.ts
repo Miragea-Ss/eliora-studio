@@ -2,21 +2,22 @@ import { prices } from './pricing'
 import { works, type Artwork } from './artwork'
 import type { Lang } from './studio'
 
-// One shared, owner-created, quantity-one Payment Link for the whole edition.
 // Public URL only. Never put credentials in Astro or in the repository.
 const state = import.meta.env.PORTRAIT_SALE_STATE || 'preparing'
 if (!['preparing', 'open', 'closed'].includes(state)) throw Error('Invalid PORTRAIT_SALE_STATE')
-const paymentLink = state === 'open' ? import.meta.env.PORTRAIT_PAYMENT_LINK?.trim() : undefined
-if (state === 'open' && !/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(paymentLink || '')) {
-  throw Error('Missing or invalid approved Payment Link')
-}
+import {destination} from './destinations'
+const paymentLink=destination('portrait','ja')
+if(state==='open' && !paymentLink) throw Error('Missing portrait destination')
+export const checkoutFor=(lang:Lang)=>state==='open'?destination('portrait',lang):undefined
+import catalog from './catalog.json'
+const limit=catalog.portrait.limit
 export const sale = {
   paymentLink,
   path: '/dream-portrait/',
   open: state === 'open',
   closed: state === 'closed',
   amount: prices.portrait.JPY.toLocaleString('ja-JP') + '円',
-  status: '初回3名限定・' + (state === 'closed' ? '受付終了' : state === 'open' ? '受付中' : '準備中'),
+  status: '初回は各通貨'+limit+'件まで・' + (state === 'closed' ? '受付終了' : state === 'open' ? '受付中' : '準備中'),
 }
 export const styles = (
   [
@@ -44,10 +45,10 @@ export const styles = (
   }
 })
 export function saleLabel(lang: Lang) {
-  if (lang !== 'ja' && !sale.closed) return lang === 'en' ? 'Coming soon' : '筹备中'
+  if (lang !== 'ja' && !checkoutFor(lang) && !sale.closed) return lang === 'en' ? 'Coming soon' : '筹备中'
   return {
     ja: sale.status,
-    en: sale.closed ? 'Closed' : sale.open ? 'First 3 orders · Open' : 'Coming soon',
-    zh: sale.closed ? '首批已截止' : sale.open ? '首批限3人 · 开放订购' : '即将开放',
+    en: sale.closed ? 'Closed' : sale.open ? 'Open · First '+limit+' orders per currency' : 'Coming soon',
+    zh: sale.closed ? '首批已截止' : sale.open ? '开放订购 · 首批每种货币限 '+limit+' 单' : '即将开放',
   }[lang]
 }

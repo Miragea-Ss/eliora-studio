@@ -281,6 +281,11 @@ export function catalog(lang: Lang) {
       ),
     },
   ]
+  // Existing consultation packages, including work commissioned for a specific occasion.
+  for (const item of items) {
+    if (item.slug==='cultural-wedding') item.plans=['wedding']
+    if (item.slug==='life-anniversary'||item.slug==='beyond-reality') item.plans=['bespoke']
+  }
   const bySlug = Object.fromEntries(items.map((item) => [item.slug, item]))
   const primary = [
     'luxury-portrait',

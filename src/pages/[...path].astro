@@ -1,4 +1,8 @@
 ---
+import Travel from '../components/Travel.astro'
+import {travelFor} from '../data/travel'
+import Commission from '../components/Commission.astro'
+import Collection from '../components/Collection.astro'
 import Studio from '../site-layouts/Studio.astro'
 import { catalog, localize, languages, paths, url, email, type Lang } from '../data/studio'
 import { copy } from '../data/studio-copy'
@@ -10,7 +14,7 @@ import Hero from '../components/studio/Hero.astro'
 import Art from '../components/studio/Art.astro'
 import Arrow from '../components/studio/Arrow.astro'
 import Contact from '../components/studio/Contact.astro'
-import {orderMode} from '../data/pricing'
+import {formatPrice,marketFor,orderMode} from '../data/pricing'
 import { sale, saleLabel } from '../data/portrait'
 export function getStaticPaths() {
   return languages.flatMap((lang) =>
@@ -47,7 +51,7 @@ const description =
     {
       pricing: t(
         'ポートレートから短編映画まで、制作内容と地域別の参考料金をご覧いただけます。',
-        'Explore regional price estimates for portraits, travel albums and personal films.',
+        'Compare regional prices for portraits, travel albums and personal films.',
         '查看肖像、旅行相册及个人影片的各市场含税价格。',
       ),
       gallery: sample,
@@ -62,13 +66,14 @@ const exhibition = exhibitions[lang]
 const cover = (slug: string) => exhibition.covers[slug as keyof typeof exhibition.covers]
 const mode = (id:string) => orderMode(id, plans[id].price.JPY)
 const canOrder = (id:string) => mode(id)!=='consult' && (id==='portrait')
+const travel=travelFor(lang)
 const pending = t('準備中','Coming soon','筹备中')
 const status = (id:string) => id==='portrait' ? saleLabel(lang) :
-  mode(id)==='direct' ? pending : t('相談受付中','Enquiries only','接受咨询')
-const waiting = t('直接購入は準備中','Direct checkout coming soon','直接支付筹备中')
+  mode(id)==='both' ? t('購入・相談','Order or enquire','可购买或咨询') : id==='travel' && travel ? t('相談不要','Order directly','无需咨询') : mode(id)==='direct' ? pending : t('相談受付中','Enquiries only','接受咨询')
+
 const featured = (slug:string) => home && slug==='luxury-portrait'
-const orderText = (id:string) => id==='portrait' ? t('作例を選ぶ','Choose a style','选择风格') : t('注文に進む','Order now','直接订购')
-const ask = t('先に相談する','Ask first','先咨询')
+const orderText = (id:string) => id==='portrait' ? t('作例を選ぶ','View styles','查看风格') : t('注文に進む','Order now','直接订购')
+const ask = t('相談する','Enquire','咨询')
 const consult = (slug: string) => link('contact') + '?experience=' + slug
 ---
 
@@ -86,7 +91,10 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
   )}
   {detail && (
     <article class="wrap feature detail">
-      {detail === bespoke ? (
+      {detail.slug==='dream-travel' ? <div class="journeyPhoto">
+       <button type="button" id="expandTrip" aria-haspopup="dialog"><Artwork {lang} id={cover(detail.slug)} eager sizes="(max-width:760px) 90vw,45vw"/><span>{t('作例を拡大','Enlarge image','查看大图')} ↗</span></button>
+       <dialog id="tripPhoto" aria-label={detail.label}><form method="dialog"><button autofocus>{t('閉じる','Close','关闭')} ×</button></form><Artwork {lang} id={cover(detail.slug)} sizes="96vw"/></dialog>
+      </div> : detail === bespoke ? (
         <Art image={detail.image} alt={detail.alt} eager sizes="(max-width: 760px) 90vw, 45vw" />
       ) : (
         <Artwork {lang} id={cover(detail.slug)} eager sizes="(max-width: 760px) 90vw, 45vw" />
@@ -116,6 +124,9 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
             <a href={link('experiences/' + bespoke.slug)}>{bespoke.label}</a>
           </p>
         )}
+        {detail.slug==='life-anniversary' && <p class="fine">{t('家族や世代をまたぐ場面はオーダーメイドで承ります。18歳以上のご本人1人で、既存の作例から選ぶ場合はこちら。','Family scenes are bespoke commissions. For a solo portrait of yourself (18+), choose an existing style.','家庭合影可专属定制。年满18岁且仅制作本人肖像，也可从现有风格中选择。')} <a class="textLink" href={link('dream-portrait')}>{plans.portrait.name} · <Price plan={plans.portrait} {lang}/></a></p>}
+        {detail.slug==='beyond-reality' && <p class="fine">{t('オリジナルの世界を描く静止画はオーダーメイド。短編で楽しむ場合はこちら。','A custom still image is a bespoke commission. For a fantasy short film, explore Personal Cinema.','原创幻想场景图片可专属定制。也可咨询奇幻短片。')} <a class="textLink" href={link('experiences/personal-cinema')}>{plans.cinema.name} · <Price plan={plans.cinema} {lang}/></a></p>}
+        {detail.slug==='cultural-wedding' && <p class="fine">{t('婚礼写真20枚の参考料金です。特別な儀式や衣装の再現は、ご相談後にお見積もりします。','The estimate covers 20 wedding images. We quote separately for recreating specific rituals or garments.','参考价为20张婚礼图片。复原特定仪式或服饰需另行报价。')}</p>}
         {detail.plans.length === 0 && (
           <p>
             {t(
@@ -138,8 +149,8 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
           {portrait && note} {sample}
         </p>
         {detail.plans.map(id=><div class="orderActions">
-          {!canOrder(id) && mode(id)==='direct' && <span>{pending}</span>}
-          {mode(id)==='both' && !canOrder(id) && <small>{waiting}</small>}
+          {mode(id)==="both" && <Commission {lang} id={id as "wedding"|"honeymoon"|"cinema"} order={true} heritage={detail.slug==="cultural-wedding"}/>}
+          {id==="travel" && <Travel {lang} order={true}/>}
           {canOrder(id) && <a class="button" href={orderPath(id)}>{detail.plans.length>1 ? plans[id].name+' · ' : ''}{orderText(id)}</a>}
           {mode(id)!=='direct' && <a class="textLink" href={consult(detail.slug)+'&plan='+id}>{detail.plans.length>1 ? plans[id].name+' · ' : ''}{ask}</a>}
         </div>)}
@@ -177,7 +188,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                   <Arrow />
                 </h3>
                 <p>{featured(item.slug) ? t('5つの作例から、お好きな世界をひとつ。同じ世界で、表情の異なる5枚の肖像に。','Pick one of five styles for five portraits with different expressions.','五种风格任选一种，获得五张表情各异的肖像。') : item.title}</p>
-                {featured(item.slug) && lang==='ja' ? <span>5枚セット<br />4,980円（税込）<br />{sale.status}<br />{sale.closed ? '作例を見る' : '作例を選ぶ'} →</span> : plans[item.plans[0]] && (
+                {featured(item.slug) && lang==='ja' ? <span>5枚セット<br />{sale.amount}（税込）<br />{sale.status}<br />{sale.closed ? '作例を見る' : '作例を選ぶ'} →</span> : plans[item.plans[0]] && (
                   <span>
                     <Price plan={plans[item.plans[0]]} lang={lang} /> · {status(item.plans[0])}
                   </span>
@@ -269,7 +280,8 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
       </div>
     </section>
   )}
-  {show('pricing') && (
+  {path==='pricing' && <Collection {lang}/>}
+  {home && (
     <section class="wrap block split">
       <div>
         <span class="eyebrow">{t('料金のご案内（税込）', 'Prices incl. tax', '含税价格')}</span>
@@ -288,7 +300,7 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
       </div>
       <div>
         {lang==='ja' && <p>Dream Portrait（{sale.status}）{sale.open ? 'は、事前相談なしで注文に進めます。' : 'は現在お支払いいただけません。'}</p>}
-        <p class="guideNote">{t('肖像は円決済です。旅は準備中です。その他のプランはご相談いただけます。','Direct checkout is coming soon. Enquiries are available for selected plans.','直接支付筹备中，部分方案可先咨询。')}</p>
+        <p class="guideNote">{t("表示通貨は価格比較用です。決済時は注文画面の通貨と総額をご確認ください。","Compare prices in any currency. The order review shows the currency and total you’ll pay.","可切换显示币种比较价格，实际结算币种及总价以订单确认页为准。")}</p>
         {Object.entries(plans)
           .slice(0, home ? 4 : undefined)
           .map(([id, plan]) => (
@@ -301,10 +313,11 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
                 <b>
                   {<Price plan={plan} lang={lang} />}
                 </b>
-                {lang==='ja' && id==='portrait' && <small>決済は税込4,980円</small>}
-                {mode(id)==='both' && !canOrder(id) && <small>{waiting}</small>}
+                {id==="portrait" && <small>{t('決済額','Checkout','结算金额')} · {formatPrice(plan,lang,marketFor(lang).currency)}</small>}
           {canOrder(id) && <a class="startOrder" href={orderPath(id)}>{orderText(id)} ↗</a>}
+                {mode(id)==='both' && <a class="startOrder" href={link('experiences/'+items.find(i=>i.plans.includes(id))!.slug)+'#order-'+id}>{t('注文内容を確認','Review order','确认订单')}</a>}
                 {mode(id)!=='direct' && <a href={consult(items.find(i=>i.plans.includes(id))!.slug)+'&plan='+id}>{ask}</a>}
+                {id==='travel' && <a class:list={["travelView",{startOrder:!!travel}]} href={link('experiences/dream-travel')}>{travel ? t('旅を注文する','Order travel album','订购旅行相册') : t('旅の作例を見る','View travel sample','查看旅行示例')} →</a>}
                 {mode(id)==='direct' && <small>{status(id)}</small>}
               </div>
             </div>
@@ -371,12 +384,19 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
     </section>
   )}
 </Studio>
+<script>
+ const expand=document.querySelector<HTMLButtonElement>('#expandTrip')
+ if(expand)expand.onclick=()=>document.querySelector<HTMLDialogElement>('#tripPhoto')!.showModal()
+</script>
 <style>
+.journeyPhoto{min-width:0}#expandTrip{display:block;width:100%;cursor:zoom-in;color:var(--gold);text-align:right}#expandTrip span{display:inline-flex;align-items:center;min-height:44px}
+#tripPhoto{margin:auto;border:0;background:#121216;color:white;padding:8px;width:min(96vw,1800px);max-height:96dvh}#tripPhoto::backdrop{background:#06050af2}#tripPhoto form{text-align:right}#tripPhoto button{min-height:44px;padding:0 14px}#tripPhoto img{width:100%;height:auto;max-height:calc(96dvh - 74px);object-fit:contain}
  .row b { display:block; margin-bottom: 8px; }
  .row > div:last-child { display:flex;flex-direction:column;align-items:flex-end; }
- .row .startOrder { text-decoration:none; margin:0; display:inline-flex; padding:9px 13px; background:var(--gold); color:#191613; border-radius:4px; font-weight:600; min-height:42px;align-items:center }
- .row .startOrder + a { padding:6px 0; }
+ .row .startOrder { text-decoration:none; margin:0; display:inline-flex; padding:9px 13px; background:var(--gold); color:#191613; border-radius:4px; font-weight:600; min-height:44px;align-items:center }
+ .row a:not(.startOrder) { display:inline-flex;align-items:center;min-height:44px;padding:6px 0; }
  .row > div:first-child { min-width:0;overflow-wrap:anywhere }
+ .row .travelView {display:inline-flex;align-items:center;min-height:44px;line-height:1.35;max-width:145px}
  .row small { max-width:145px; margin-left:auto; }
  .guideNote { font-size:14px; line-height:1.7; padding:12px 0; }
  .orderActions {display:flex; gap:16px;flex-wrap:wrap;align-items:center;margin:16px 0}

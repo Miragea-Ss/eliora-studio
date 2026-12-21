@@ -26,8 +26,8 @@ export function copy(lang: Lang) {
     ),
     note: t(
       'Dream Portrait は円払いです。作例と仕上がりの比率を選べます。',
-      'Prices include tax. Portrait and travel checkout are coming soon.',
-      '含税总价。肖像和旅行相册的直接支付正在筹备中。',
+      'Prices include tax. Check the payment currency and total before ordering.',
+      '价格为含税总价。请在下单前核对结算币种与总额。',
     ),
     sample: t(
       '掲載画像はAIで描いたイメージです。お客様の制作事例ではありません。',
@@ -115,8 +115,8 @@ export function copy(lang: Lang) {
         ),
         t(
           '海外の参考価格は市場別に設定しており、日々の為替では変わりません。注文前に選択した通貨と総額をご確認ください。',
-          'Each market has fixed estimates, independent of daily exchange rates. Check your currency and total before checkout.',
-          '各市场的参考价固定，不随每日汇率调整。请在付款前确认币种与总价。',
+          'Prices are fixed by market. Switching the display currency lets you compare prices. It does not change the checkout currency.',
+          '各市场采用固定价格。切换显示币种可比较价格，不会改变实际结算币种。',
         ),
       ],
 
@@ -194,9 +194,9 @@ export function copy(lang: Lang) {
       ],
       terms: [
         t(
-          'お問い合わせだけでは注文・予約・支払いは成立しません。Dream Portraitは18歳以上のご本人向けのデジタル受注制作です。初回3名限定、お一人1セット。注文画面の総額をStripeの決済画面に表示される方法で一括前払いし、使用許可のあるご本人の写真から個人利用のJPEGを5枚制作します。写真と作品の受け渡しには、決済時のメールアドレスで利用できるGoogle アカウントが必要です。商品ページと特定商取引法に基づく表記で納期・修正・返金条件をご確認ください。',
-          'An enquiry creates no order or payment obligation. Dream Portrait is a custom digital order for adults aged 18 or over, limited to three initial orders. A single advance payment of the displayed total via a method shown at Stripe checkout covers five personal-use JPEGs of the buyer. See the product and commercial disclosure pages for delivery, revisions and refunds.',
-          '咨询不会产生订单或付款义务。梦幻肖像首批限3人，仅面向年满18岁的本人。使用 Stripe 结账页面显示的付款方式一次性预付所示总价，交付5张仅供个人使用的JPEG肖像。交期、修改和退款规则请参阅商品页与交易说明。',
+          'お問い合わせだけでは注文・予約・支払いは成立しません。Dream Portraitは18歳以上のご本人向けのデジタル受注制作です。初回は通貨ごとに受付上限があり、お一人1セット。注文画面の総額をStripeの決済画面に表示される方法で一括前払いし、使用許可のあるご本人の写真から個人利用のJPEGを5枚制作します。写真と作品の受け渡しには、決済時のメールアドレスで利用できるGoogle アカウントが必要です。商品ページと特定商取引法に基づく表記で納期・修正・返金条件をご確認ください。',
+          'An enquiry creates no order or payment obligation. Dream Portrait is a custom digital order for adults aged 18 or over, with an initial limit per currency. A single advance payment of the displayed total via a method shown at Stripe checkout covers five personal-use JPEGs of the buyer. One set per person. Your checkout email must work with Google Drive to submit photos and receive your portraits. See the product and commercial disclosure pages for delivery, revisions and refunds.',
+          '咨询不会产生订单或付款义务。梦幻肖像首批订单按币种限量，仅面向年满18岁的本人。使用 Stripe 结账页面显示的付款方式一次性预付所示总价，交付5张仅供个人使用的JPEG肖像。每人限购一套。付款邮箱须能登录 Google 云端硬盘，用于提交照片和接收作品。交期、修改和退款规则请参阅商品页与交易说明。',
         ),
         t(
           'ご相談から始める場合は、制作の可否、総額、納期、修正回数、納品形式、利用範囲、キャンセル条件を受注前に個別に確認します。権利者や写る方に無断で写真を提供しないでください。',

@@ -1,4 +1,6 @@
 ---
+import Commission from './Commission.astro'
+import Travel from './Travel.astro'
 import Studio from '../site-layouts/Studio.astro'
 import Conditions from './DPconditions.astro'
 import {localize,type Lang} from '../data/studio'
@@ -12,5 +14,9 @@ const title=t('特定商取引法に基づく表記','Commercial disclosure','�
   <p>{t('販売業者','Seller','经营者')} · Eliora Studio</p>
   <p>{t('個人事業主','Eliora is a sole proprietor in Japan. The proprietor’s name, address, phone number and responsible manager are provided promptly by email on request. The payment descriptor is ELIORA STUDIO.','Eliora 是日本的个体经营者。如需经营者姓名、地址、电话号码或负责人信息，请发邮件索取，我们将及时回复。账单名称为 ELIORA STUDIO。')}</p>
   <Conditions {lang} />
+  <Travel {lang}/>
+    <Commission id="wedding" {lang}/>
+    <Commission id="honeymoon" {lang}/>
+    <Commission id="cinema" {lang}/>
  </article>
 </Studio>

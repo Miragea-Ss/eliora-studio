@@ -3,26 +3,30 @@ import Studio from '../site-layouts/Studio.astro'
 import Conditions from './DPconditions.astro'
 import Price from './studio/Price.astro'
 import {localize, catalog, url, type Lang} from '../data/studio'
-import {partialRefund} from '../data/pricing'
-import {sale, saleLabel, styles} from '../data/portrait'
+import {formatPrice,marketFor,partialRefund} from '../data/pricing'
+import {checkoutFor,sale, saleLabel, styles} from '../data/portrait'
 const {lang}=Astro.props as {lang:Lang}
 const t=localize(lang)
 const plan=catalog(lang).plans.portrait
-const description=t('5つの作例から、お好きな世界をひとつ。同じ世界で、表情の異なる5枚の肖像に。','Pick one of five styles. Receive five portraits with different expressions in the same setting.','五种风格任选一种，同一场景，五张不同表情的肖像。')
-const names={ja:styles.map(s=>s.name),en:styles.map(s=>s.title),zh:['水晶面纱','最后的华尔兹','琥珀丝绸','雪光','蝴蝶夜曲']}[lang]
+const description=t('5つの作例から、お好きな世界をひとつ。同じ世界で、表情の異なる5枚の肖像に。','Choose one style and receive five portraits, each with a different expression.','从五种风格中任选一种，获得同一场景下表情各异的五张肖像。')
+import settings from '../data/catalog.json'
+const names=settings.portrait.themes.map((theme,i)=>styles[i].number+' · '+theme[{ja:1,en:2,zh:3}[lang]])
 const ratios=[['4:5',t('SNS・肖像','Portrait','社交平台肖像')],['9:16',t('スマホ壁紙','Phone wallpaper','手机壁纸')],['1:1',t('アイコン','Profile photo','头像')],['16:9',t('PC壁紙','Desktop wallpaper','电脑壁纸')],['3:2',t('横長・額装用','Landscape print','横版装裱')]]
 const first=styles[0]
-const enabled = sale.open && lang === 'ja' && !!sale.paymentLink
+const payment=checkoutFor(lang)
+const enabled=!!payment
+const amount=formatPrice(plan,lang,marketFor(lang).currency)
 const refund = {ja:partialRefund.JPY, en:partialRefund.USD, zh:partialRefund.CNY}[lang]
 const review=t('注文内容を確認','Review order','确认订单')
 const total=t('5枚セット・税込総額','5 portraits · Tax included','五张一套 · 含税总价')
-const size=t('仕上がりサイズ','Aspect ratio','成品比例')
+const size=t('仕上がりの縦横比','Aspect ratio','成品宽高比')
 const consent=t('18歳以上の本人です。許可のある本人写真を提出し、利用規約・制作・返金・写真の取扱いに同意します。','I am 18 or older and will submit authorised photos of myself. I agree to the terms, production, refund and privacy policies.','本人已满18岁，将提交有权使用的本人照片，并同意服务条款、制作、退款和隐私政策。')
 ---
 <Studio {lang} path="dream-portrait" title="Dream Portrait" {description}>
  <div class="wrap dream">
   <section class="artboard">
    <img id="mainPortrait" src={first.src} srcset={first.srcset} sizes="(max-width:760px) 100vw, 48vw" alt={names[0]} fetchpriority="high" style={'object-position:'+first.x+'% '+first.y+'%'}/>
+   <button type="button" id="fitArt" aria-controls="mainPortrait" aria-pressed="false">{t('全体表示','Full image','查看全图')}</button>
    <div class="caption"><span id="styleName" aria-live="polite">{names[0]}</span><span id="number">01 / 05</span></div>
   </section>
   <section class="pick">
@@ -30,6 +34,7 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
    <h1>Dream <em>Portrait</em></h1>
    <p>{description}</p>
    <div class="sum"><span>{total}</span><strong><Price {plan} {lang}/></strong></div>
+   <p class="hint">{t("決済通貨・総額","Checkout total","结算总价")} <b>{amount}</b> · {t("表示通貨を変えても同じです。","Changing the display currency does not change this amount.","切换显示币种不会改变结算金额。")}</p>
    <div class="small">{t('01　作例を選ぶ','01　Choose a style','01　选择风格')}</div>
    <div class="thumbs">
     {styles.map((s,i)=><button data-id={s.id} data-name={names[i]} data-img={s.src} data-images={s.srcset} data-focus={s.x+'% '+s.y+'%'} aria-pressed={i===0} aria-label={names[i]}><img src={s.thumb} alt="" style={'object-position:'+s.x+'% '+s.y+'%'}/></button>)}
@@ -37,13 +42,15 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
    <label for="ratio" class="small">02　{size}</label>
    <select id="ratio">{ratios.map(([ratio,label])=><option value={ratio}>{ratio}　{label}</option>)}</select>
    <p class="hint">{t('5枚とも同じ比率。作例はAIによるイメージです。','One ratio for all five. Samples are AI illustrations.','五张均为同一比例。示例为 AI 生成效果图。')}</p>
+   {!enabled && !sale.closed && <p class="availability">{t('現在は作例の閲覧のみです。注文受付は準備中です。','Explore styles and sizes now. Checkout is not available yet.','可先浏览风格并选择比例，暂未开放购买。')}</p>}
    <button class="go" data-order disabled={!enabled}>{enabled ? review : saleLabel(lang)} <span>→</span></button>
-   <p class="hint">{t('相談不要。決済後、ご本人のGoogle アカウントで写真2〜3枚を提出します。','No consultation. After payment, submit 2–3 photos with your own Google account.','无需咨询。付款后请使用本人 Google 账号提交2至3张照片。')}</p>
+   <p class="hint">{t('相談不要。納品用メールアドレスはGoogle ドライブが使えるものをご指定ください。お支払い後にご本人の写真2〜3枚を提出します。','No consultation needed. You’ll need a Google account linked to your checkout email to share 2–3 photos via Google Drive.','无需咨询。请先确认付款邮箱可登录 Google 云端硬盘。付款后需通过该账号提交本人照片 2 至 3 张。')}</p>
   </section>
  </div>
  <div class="wrap more">
   <h2>{t('お手元に届くまで','From photo to portrait','从照片到肖像')}</h2>
   <p>{t('使用できる写真を確認した翌営業日から3営業日以内に初稿、初稿承認の翌営業日から2営業日以内に5枚を納品します。','We send a proof within three business days starting the next business day after photo acceptance. All five portraits are delivered within two business days starting the next business day after approval.','自确认照片可用后的首个工作日起，3个工作日内提供初稿。自初稿获批后的首个工作日起，2个工作日内交付全部五张。')}</p>
+  <p class="hint">{t("ご注文前に","Before you order","下单前请阅读")} <a class="policyLink" href={url(lang,"legal/tokusho")+"#portrait"}>{t("販売条件・返金額を確認","Sales terms and refund amounts","交易条款与退款金额")}</a></p>
   <details><summary>{t('制作条件と返金について','Production and refund policy','制作及退款说明')}</summary><Conditions {lang}/></details>
  </div>
  <dialog id="confirmPortrait" aria-labelledby="review-heading">
@@ -53,36 +60,52 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
     <label>{t('スタイル','Style','风格')}<select id="pickedStyle">{names.map((name,i)=><option value={i}>{name}</option>)}</select></label>
     <label>{size}<select id="pickedRatio">{ratios.map(([r])=><option value={r}>{r}</option>)}</select></label>
    </div>
-   <div class="sum"><span>{total}</span><strong><Price {plan} {lang}/></strong></div>
+   <div class="sum"><span>{total}</span><strong>{amount}</strong></div>
    <p>{t('写真　決済後、Google ドライブに正面・斜めを含む本人写真2〜3枚。本人のGoogle アカウントが必要です。メール添付不可。','Photos · After payment, use your own Google account to upload 2–3 photos to Google Drive, including front and angled views. Do not email photos.','照片 · 付款后，用本人 Google 账号向云端硬盘提交2至3张本人照片，含正面及侧前方。请勿通过邮件发送。')}</p>
    <p>{t('納期　写真確認の翌営業日から3営業日以内に初稿、承認の翌営業日から2営業日以内に全5枚。','Delivery · Proof within 3 business days from the business day after photo acceptance. All 5 within 2 business days from the business day after approval.','交付 · 照片确认次工作日起3个工作日内出初稿，初稿获批次工作日起2个工作日内交付全部五张。')}</p>
-   <p>{t('返金　初稿承認前は全額。承認後、全納品前は1枚をお渡しして','Refund · Full before approval. After approval and before full delivery, keep one portrait and receive','退款 · 初稿获批前全额退。获批后至全部交付前保留一张，退还')} <b data-price data-jpy={partialRefund.JPY} data-usd={partialRefund.USD} data-cny={partialRefund.CNY}>{refund}</b>{t('を返金。納品後の好みによる返金は原則不可。','. After delivery, changes of preference generally do not qualify.','。交付后原则上不因喜好退款。')}</p>
+   <p>{t('返金　初稿承認前は全額。承認後、全納品前は1枚をお渡しして','Refund · Full before approval. After approval and before full delivery, keep one portrait and receive','退款 · 初稿获批前全额退。获批后至全部交付前保留一张，退还')} <b>{refund}</b>{t('を返金。納品後の好みによる返金は原則不可。','. After delivery, changes of preference generally do not qualify.','。交付后原则上不因喜好退款。')}</p>
    <details><summary>{t('条件の全文','Full conditions','完整条款')}</summary><Conditions {lang}/></details>
    <div class="terms">
     <a target="_blank" rel="noopener" href={url(lang,'terms')}>{t('利用規約','Terms','服务条款')}</a>
     <a target="_blank" rel="noopener" href={url(lang,'privacy')}>{t('プライバシー','Privacy','隐私')}</a>
     <a target="_blank" rel="noopener" href={url(lang,'legal/tokusho')+'#portrait'}>{t('特商法表記','Sales & refunds','交易与退款')}</a>
    </div>
-   <form id="purchase" data-link={lang === "ja" ? sale.paymentLink : undefined}>
-    <label class="agree"><input type="checkbox" required autocomplete="off"/>{consent}</label>
-    <button type="submit" class="go" disabled={!enabled}>{t('支払いへ進む','Continue to payment','前往支付')} <Price {plan} {lang}/></button>
-    {sale.paymentLink && lang === 'ja' && <small>Stripeでも同じスタイルを選び、円建て4,980円を確認してください。写真提出時に選んだ比率をお知らせください。</small>}
+   <form id="purchase" data-link={payment} data-locale={lang}>
+    <label class="agree"><input type="checkbox" data-agree={t("内容をご確認のうえ、同意欄にチェックを入れてください。","Please review the terms and tick the box to continue.","请阅读并勾选同意条款后再继续。")} required autocomplete="off"/>{consent}</label>
+    <button type="submit" class="go" disabled={!enabled}>{t('支払いへ進む','Continue to payment','前往支付')} {amount}</button>
+    {payment && <small>{t("Stripeで同じ作例番号と総額を確認してください。写真提出時にも比率をお知らせください。","Check the total on Stripe. Confirm the style and aspect ratio when you submit your photos.","请在 Stripe 核对总价，提交照片时请确认风格和宽高比。")}</small>}
    </form>
   </div>
  </dialog>
 </Studio>
 <script>
+ for(const field of document.querySelectorAll<HTMLInputElement>('input[data-agree]')){
+   field.addEventListener('invalid',()=>field.setCustomValidity(field.checked?'':field.dataset.agree!))
+   field.addEventListener('change',()=>field.setCustomValidity(''))
+ }
  const d=document.querySelector<HTMLDialogElement>('#confirmPortrait')!
  const sel=(id:string)=>document.querySelector<HTMLSelectElement>('#'+id)!
  const style=sel('pickedStyle'),ratio=sel('ratio'),picked=sel('pickedRatio')
  const main=document.querySelector<HTMLImageElement>('#mainPortrait')!
  const choices=Array.from(document.querySelectorAll<HTMLButtonElement>('.thumbs button'))
  const form=document.querySelector<HTMLFormElement>('#purchase')!
+ const fit=document.querySelector<HTMLButtonElement>('#fitArt')!
+ fit.onclick=()=>{
+   const active=fit.getAttribute('aria-pressed')!=='true'
+   fit.setAttribute('aria-pressed',String(active))
+   main.closest('.artboard')!.classList.toggle('fullArt',active)
+ }
  const check=form.querySelector('input')!
  function reset(){check.checked=false}
  function sync(){
    reset()
    const i=style.selectedIndex, data=choices[i].dataset
+   const selection=new URL(location.href)
+   if(i || ratio.value!=='4:5' || selection.searchParams.has('style') || selection.searchParams.has('ratio')){
+     selection.searchParams.set('style',data.id!)
+     selection.searchParams.set('ratio',ratio.value)
+     if(selection.href!==location.href)history.replaceState(history.state,'',selection)
+   }
    choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
    main.srcset=data.images!;main.src=data.img!;main.alt=data.name!;main.style.objectPosition=data.focus!
    document.querySelector('#styleName')!.textContent=data.name!
@@ -112,12 +135,12 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
    e.preventDefault()
    if(!d.open||!check.checked||form.querySelector('button')!.disabled)return
 
-     if (!form.dataset.link || document.documentElement.lang !== 'ja-JP') return
+     if (!form.dataset.link || form.dataset.locale !== document.documentElement.lang.split('-')[0]) return
      const target = new URL(form.dataset.link)
      if (target.origin !== 'https://buy.stripe.com') return
-     target.searchParams.set('locale', 'ja')
+     target.searchParams.set('locale', form.dataset.locale!)
      if (crypto.randomUUID) target.searchParams.set('client_reference_id',
-       ['DP', choices[style.selectedIndex].dataset.id, crypto.randomUUID(), picked.value.replace(':','x')].join('_'))
+       ['DP', choices[style.selectedIndex].dataset.id, '0'+(style.selectedIndex+1), crypto.randomUUID(), picked.value.replace(':','x')].join('_'))
      location.assign(target.href)
  }
  sync()
@@ -126,6 +149,12 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
 <style>
 .dream{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,6vw,120px);padding:clamp(26px,4vw,80px) 0 40px;align-items:center;max-width:1550px}
 .artboard{position:relative;min-width:0;border:1px solid #bb956947;border-radius:5px;overflow:hidden}
+#fitArt{position:absolute;top:8px;right:8px;min-height:44px;padding:0 14px;background:#121115dc;color:#fff;border:1px solid #dbc39988;border-radius:24px;cursor:pointer;z-index:1}
+#fitArt[aria-pressed=true]{background:var(--gold);color:#141315}
+.artboard.fullArt img{object-fit:contain;object-position:center!important}
+.fullArt .caption{position:static;padding:8px 12px;background:#171619}
+.fullArt #fitArt{position:static;margin:6px}
+@media(max-width:760px){.artboard.fullArt img{height:55svh}}
 .artboard img{display:block;width:100%;height:clamp(560px,72vh,1000px);object-fit:cover}
 .caption,.sum,.bar,.go{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .caption{position:absolute;bottom:0;width:100%;padding:48px 20px 18px;background:linear-gradient(transparent,#09090beb);color:#fff;font-size:15px}
@@ -140,10 +169,11 @@ const consent=t('18歳以上の本人です。許可のある本人写真を提�
 .thumbs img{display:block;object-fit:cover;width:100%;height:clamp(65px,8vw,135px);border-radius:3px}
 .thumbs button[aria-pressed=true]{opacity:1;outline:2px solid var(--gold);outline-offset:2px}
 .thumbs button:focus-visible{outline:3px solid white}
+.policyLink{text-decoration:underline;color:var(--gold);display:inline-block;padding-block:10px}
 .hint{font-size:13px;color:#d0cbd2;margin:8px 0}
 select{background:#19191e;color:#f6eee1;border:1px solid #ffffff38;border-radius:4px;padding:8px;width:100%;font-size:16px;min-height:42px}
 .go{background:#ead2ab;color:#171414;border-radius:4px;width:100%;min-height:50px;padding:10px 16px;font-size:15px;cursor:pointer;font-weight:600;margin-top:12px}
-.go:disabled{background:#333;color:#eee;cursor:default}
+.availability{font-size:14px;color:var(--gold);margin:8px 0}.go:disabled{background:#333;color:#eee;cursor:default}
 .more{max-width:900px;line-height:1.8;padding-bottom:68px}
 .more h2{font:400 30px/1.3 var(--serif);margin-block:20px}
 summary{cursor:pointer;padding:12px 0}

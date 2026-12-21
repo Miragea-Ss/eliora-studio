@@ -33,7 +33,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
     {portrait && (
       <meta
         http-equiv="Content-Security-Policy"
-        content={`default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'${beacon ? " https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com" : ''}; object-src 'none'; base-uri 'none'; form-action 'none'`}
+        content={`default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'${beacon ? " https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com" : ''}; object-src 'none'; base-uri 'none'; form-action ${['dream-travel','dream-wedding','cultural-wedding','dream-honeymoon','personal-cinema'].some(slug=>path==='experiences/'+slug) ? 'https://buy.stripe.com' : "'none'"}`}
       />
     )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -136,7 +136,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
               ))}
             </div>
           </details>
-          {portrait && lang === 'ja' ? <span class="money">JPY</span> : <div class="money">
+          <div class="money">
               <select
                 id="currency"
                 aria-label={t('表示通貨', 'Display currency', '显示币种')}
@@ -151,7 +151,7 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
               </select>
               <span aria-hidden="true">{currency}</span>
               <i></i>
-            </div>}
+            </div>
           <a class="outline" href={url(lang, 'contact')}>
             {pages.contact}
           </a>
@@ -268,6 +268,10 @@ const languageName = { ja: '日本語', en: 'English', zh: '中文' }
             if (selector.value === 'auto') localStorage.removeItem(key)
             else localStorage.setItem(key, selector.value)
           } catch {}
+          const here = new URL(location.href)
+          if (selector.value === 'auto') here.searchParams.delete('currency')
+          else here.searchParams.set('currency',selector.value)
+          history.replaceState(history.state,'',here)
           render(selector.value)
         })
         window.addEventListener('storage', (e) => {
