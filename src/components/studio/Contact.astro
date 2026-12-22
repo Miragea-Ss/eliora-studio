@@ -4,6 +4,8 @@ const { lang } = Astro.props as { lang: Lang }
 const t = localize(lang)
 import {orderMode} from '../../data/pricing'
 import settings from '../../data/catalog.json'
+import {isFilm} from '../../data/films'
+import {formatPrice,marketFor} from '../../data/pricing'
 import Price from './Price.astro'
 const { items, plans } = catalog(lang)
 const eligible = items.filter(
@@ -48,7 +50,7 @@ const enquiries = eligible.flatMap(item => item.plans.length < 2 ? [item] :
           <p hidden data-for={item.slug}>
             {plan ? (
               <>
-                {t('参考料金', 'Estimate', '参考价')} · {plan.name} · <Price plan={plan} lang={lang} /> ·{' '}
+                {isFilm(item.plans[0]) ? t('税込固定価格', 'Fixed price incl. tax', '含税固定价') : t('参考料金', 'Estimate', '参考价')} · {plan.name} · {isFilm(item.plans[0]) ? formatPrice(plan,lang,marketFor(lang).currency) : <Price plan={plan} lang={lang} />} ·{' '}
                 {plan.content}
               </>
             ) : (

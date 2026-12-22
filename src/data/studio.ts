@@ -54,16 +54,16 @@ export function catalog(lang: Lang) {
     },
     cinema: {
       name: t('あなただけの短編映画', 'Personal Cinema', '个人电影'),
-      content: t('15〜30秒の映像', '15–30 second film', '15 至 30 秒短片'),
+      content: t('約60秒の映画・音楽・ポスター画像1枚', 'Approx. 60-second film, music and 1 poster image', '约60秒电影、配乐及1张海报'),
       price: prices.cinema,
       status: 'consult',
     },
     weddingFilm: {
       name: t('ウェディング映画', 'Luxury Wedding Cinema', '典藏婚礼电影'),
       content: t(
-        '画像・60〜90秒の映像・音楽',
-        'Stills, music and a 60–90 second film',
-        '图片、音乐及 60 至 90 秒影片',
+        '記念画像5枚・約120秒の映画・音楽',
+        '5 keepsake stills, an approx. 120-second film and music',
+        '5张纪念照、约120秒电影及配乐',
       ),
       price: prices.weddingFilm,
       status: 'consult',
@@ -160,9 +160,9 @@ export function catalog(lang: Lang) {
         '剧场暗下来，回眸的瞬间音乐响起。围绕你想留住的片刻，设计目光、镜头和声音。',
       ),
       scenes: t(
-        'フィルム・ノワール／ロマンス／ファンタジー',
-        'Classic Noir · Romance · Fantasy',
-        '黑色电影 · 浪漫爱情 · 奇幻',
+        'フィルム・ノワール／大人のロマンス／幻想の旅／思い出の一日',
+        'Film noir · A love story · Fantasy adventure · A day to remember',
+        '黑色电影 · 浪漫爱情 · 奇幻之旅 · 难忘的一天',
       ),
     },
     {

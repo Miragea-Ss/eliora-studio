@@ -6,6 +6,7 @@ import {checkoutFor,saleLabel} from '../data/portrait'
 import {destination} from '../data/destinations'
 import {travelFor} from '../data/travel'
 import config from '../data/catalog.json'
+import {filmCopy,isFilm} from '../data/films'
 import Price from './studio/Price.astro'
 import Artwork from './studio/Artwork.astro'
 const {lang}=Astro.props as {lang:Lang}
@@ -41,6 +42,7 @@ const index={ja:1,en:2,zh:3}[lang]
  <div class="planGrid">
  {Object.entries(config).map(([id,meta],i)=>{
   const p=plans[id]
+  const film=isFilm(id)?filmCopy(lang,id):null
   const both=meta.route==='both'
   const direct=both||meta.route==='direct'
   const active=id==='portrait'?checkoutFor(lang):id==='travel'?travelFor(lang):destination(id as keyof typeof config,lang)
@@ -56,8 +58,9 @@ const index={ja:1,en:2,zh:3}[lang]
    <div class="info">
     <h2>{p.name}</h2>
     <p>{p.content}</p>
-    <div class="cost"><strong><Price plan={p} {lang}/></strong><small>{t('税込','Tax included','含税')}</small></div>
-    <p class="conditions">{direct ? active ? t('相談不要・決済額 ','No enquiry · Pay ','无需咨询 · 支付 ')+formatPrice(p,lang,marketFor(lang).currency) : id==='portrait'?saleLabel(lang):t('準備中','Coming soon','筹备中') : t('ご相談後にお見積もり','Quote after consultation','咨询后报价')}</p>
+    <div class="cost"><strong><Price plan={p} {lang}/></strong><small>{film && lang==='ja'?'（税込）':t('税込','Tax included','含税')}</small></div>
+    <p class="conditions">{film ? film.label : direct ? active ? t('相談不要・決済額 ','No enquiry · Pay ','无需咨询 · 支付 ')+formatPrice(p,lang,marketFor(lang).currency) : id==='portrait'?saleLabel(lang):t('準備中','Coming soon','筹备中') : t('ご相談後にお見積もり','Quote after consultation','咨询后报价')}</p>
+    {film && <small class="settlement" hidden>{t('決済額','Checkout','结算金额')} · {formatPrice(p,lang,marketFor(lang).currency)}</small>}
     <label>{t('テーマ','Theme','主题')} · {meta.themes.length}
      <select aria-label={p.name+' · '+t('テーマ','Theme','主题')}>
       <option value="">{t('あとで選ぶ','Decide later','稍后选择')}</option>
@@ -65,7 +68,7 @@ const index={ja:1,en:2,zh:3}[lang]
      </select>
     </label>
     <a class:list={['next',{direct,travelView:id==='travel'}]} href={href}>{text}<span aria-hidden="true">→</span></a>
-    {both && <a class="enquire" href={enquiry}>{t("先に相談する","Enquire first","先咨询")}</a>}
+    {both && <a class="enquire" href={enquiry}>{film?.consult ?? t("先に相談する","Enquire first","先咨询")}</a>}
    </div>
   </article>
  })}</div>
@@ -83,6 +86,13 @@ const index={ja:1,en:2,zh:3}[lang]
  for(const card of cards){
   const select=card.querySelector('select')!
   const targets=card.querySelectorAll('a')
+  const settlement=card.querySelector<HTMLElement>('.settlement')
+  if(settlement){
+    const selector=document.querySelector<HTMLSelectElement>('#currency')!
+    const showTotal=()=>{settlement.hidden=selector.value==='auto'||selector.value===selector.dataset.default}
+    document.addEventListener('studio:currency',showTotal)
+    showTotal()
+  }
   const key=card.dataset.plan==='portrait'?'style':'theme'
   const sync=()=>{
    for(const next of targets){
@@ -128,6 +138,15 @@ select{display:block;color:#fff;background:#201f22;border:1px solid #ffffff42;wi
 .next{justify-content:space-between;text-decoration:none;font-weight:500}
 .enquire{display:flex;min-height:44px;align-items:center;justify-content:center;text-decoration:underline;color:var(--gold);font-size:15px;margin-top:4px}.next:hover,button:hover{outline:1px solid var(--gold)}
 .foot{margin-top:24px}
+article:is([data-plan="cinema"],[data-plan="weddingFilm"]) .conditions{padding-bottom:16px}
+.conditions:has(+ .settlement:not([hidden])){padding-bottom:0}
+.settlement{font-size:14px;color:var(--gold);padding:3px 0 16px}
+@media(min-width:681px){
+  article:is([data-plan="cinema"],[data-plan="weddingFilm"]) h2{min-height:2lh;text-wrap:balance}
+}
+@media(min-width:1300px){
+  article:is([data-plan="cinema"],[data-plan="weddingFilm"]) h2{min-height:1lh}
+}
 @media(max-width:1080px){.planGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media(max-width:680px){.planGrid{grid-template-columns:1fr}.filters button{padding:8px 12px;font-size:14px}.filters{margin:18px 0 0}.extras{gap:0 12px}.extras a{font-size:13px}.heading>p{font-size:14px}}
 </style>

@@ -3,6 +3,7 @@ import { join, sep } from 'node:path'
 import assert from 'node:assert/strict'
 
 const catalog=JSON.parse(readFileSync(new URL('../src/data/catalog.json',import.meta.url),'utf8'))
+const filmLinks=JSON.parse(readFileSync(new URL('../src/data/film-checkouts.json',import.meta.url),'utf8'))
 const seen=new Set()
 const root = process.argv[2] || 'dist'
 const read = (file) => readFileSync(join(root, file), 'utf8')
@@ -32,6 +33,19 @@ for (const prefix of ['', 'en/', 'zh/']) {
   const legal = read(prefix + 'legal/tokusho/index.html')
   const pricing = read(prefix + 'pricing/index.html')
   const enabled = acceptingOrders && (!prefix || order.includes('data-link='))
+  const currency=prefix==='en/'?'USD':prefix==='zh/'?'CNY':'JPY'
+  for(const [plan,slug,units] of [['cinema','personal-cinema',[24800,26500,180000]],['weddingFilm','dream-wedding',[39800,53500,360000]]]){
+    const info=filmLinks.find(row=>row.plan===plan && row.currency===currency)
+    assert.equal(info.amount,units[['JPY','USD','CNY'].indexOf(currency)])
+    const detail=read(prefix+'experiences/'+slug+'/index.html')
+    const section=detail.split('id="order-'+plan+'"')[1].split('</section>')[0]
+    assert.ok(section.includes('action="'+info.url+'"') && section.includes('data-orderplan="'+plan+'"'))
+    for(const page of [section,legal.split('id="order-'+plan+'"')[1].split('</section>')[0]]){
+      assert.ok(page.includes('1920×1080') && page.includes('16:9') && page.includes('MP4'))
+    }
+    for(const [theme] of catalog[plan].themes)assert.ok(section.includes('value="'+plan+'_'+theme+'"'))
+    assert.doesNotMatch(detail+legal+pricing,/15〜30秒|60〜90秒|15–30 second|60–90 second|15 至 30 秒|60 至 90 秒|79,800円/)
+  }
   assert.ok(order.includes('id="currency"') && order.includes('class="policyLink"'))
   assert.ok(order.includes('Content-Security-Policy') && order.includes('script-src'))
   assert.doesNotMatch(order, /<script(?![^>]*\bsrc=)|type="file"|sk_live_|sk_test_|buy\.stripe\.com\/test_/i)
@@ -98,7 +112,7 @@ for (const file of pages) {
   const direct = /^(en\/|zh\/)?(dream-portrait|experiences\/(?:dream-travel|dream-wedding|dream-honeymoon|personal-cinema|cultural-wedding))\/index\.html$/.test(file)
   if(!direct) assert.doesNotMatch(html,/buy\.stripe\.com/)
   const targets = [...html.matchAll(/(?:action|data-link)="(https:\/\/buy\.stripe\.com\/[^"]+)"/g)]
-  assert.ok(targets.length<=1,file)
+  assert.ok(targets.length<=(file.endsWith('experiences/dream-wedding/index.html')?2:1),file)
   for(const [,target] of targets){
     assert.match(target,/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/)
     if(file.includes('cultural-wedding'))assert.ok(read(file.replace('cultural-wedding','dream-wedding')).includes(target),file)
@@ -153,7 +167,7 @@ for (const file of pages) {
   if (file.endsWith('experiences/index.html')) assert.equal(html.match(/class="edition"/g)?.length, 7, file)
   if (file.endsWith('contact/index.html')) assert.ok(html.includes('mailto:eliora-studio@outlook.com'), file)
 }
-if(acceptingOrders)assert.equal(seen.size,15,'Expected 15 distinct payment destinations')
+if(acceptingOrders)assert.equal(seen.size,18,'Expected 18 distinct payment destinations')
 assert.equal(errors.length, 0, errors.join('\n'))
 console.log('OK', {
   html: pages.length,

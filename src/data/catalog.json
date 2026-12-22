@@ -194,15 +194,11 @@
   },
   "cinema": {
     "price": {
-      "JPY": 39800,
+      "JPY": 24800,
       "USD": 265,
       "CNY": 1800
     },
-    "links": {
-      "JPY": "CINEMA_PAYMENT_LINK_JPY",
-      "USD": "CINEMA_PAYMENT_LINK_USD",
-      "CNY": "CINEMA_PAYMENT_LINK_CNY"
-    },
+    "links": {},
     "themes": [
       [
         "noir",
@@ -239,7 +235,7 @@
   },
   "weddingFilm": {
     "price": {
-      "JPY": 79800,
+      "JPY": 39800,
       "USD": 535,
       "CNY": 3600
     },
@@ -260,9 +256,12 @@
     ],
     "groups": [
       "movie",
-      "wedding"
+      "wedding",
+      "quick"
     ],
-    "route": "consult"
+    "route": "both",
+    "proofDays": 10,
+    "deliveryDays": 5
   },
   "bespoke": {
     "price": {

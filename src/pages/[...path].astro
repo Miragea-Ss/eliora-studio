@@ -1,4 +1,5 @@
 ---
+import {filmCopy,isFilm} from '../data/films'
 import Travel from '../components/Travel.astro'
 import {travelFor} from '../data/travel'
 import Commission from '../components/Commission.astro'
@@ -149,10 +150,10 @@ const consult = (slug: string) => link('contact') + '?experience=' + slug
           {portrait && note} {sample}
         </p>
         {detail.plans.map(id=><div class="orderActions">
-          {mode(id)==="both" && <Commission {lang} id={id as "wedding"|"honeymoon"|"cinema"} order={true} heritage={detail.slug==="cultural-wedding"}/>}
+          {mode(id)==="both" && <Commission {lang} id={id as "wedding"|"honeymoon"|"cinema"|"weddingFilm"} order={true} heritage={detail.slug==="cultural-wedding"}/>}
           {id==="travel" && <Travel {lang} order={true}/>}
           {canOrder(id) && <a class="button" href={orderPath(id)}>{detail.plans.length>1 ? plans[id].name+' · ' : ''}{orderText(id)}</a>}
-          {mode(id)!=='direct' && <a class="textLink" href={consult(detail.slug)+'&plan='+id}>{detail.plans.length>1 ? plans[id].name+' · ' : ''}{ask}</a>}
+          {mode(id)!=='direct' && <a class="textLink" href={consult(detail.slug)+'&plan='+id}>{detail.plans.length>1 ? plans[id].name+' · ' : ''}{isFilm(id)?filmCopy(lang,id).consult:ask}</a>}
         </div>)}
         {!detail.plans.length && <a class="button" href={consult(detail.slug)}>{pages.contact}</a>}
         <a class="back" href={link('pricing')}>

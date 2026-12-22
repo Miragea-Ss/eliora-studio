@@ -96,6 +96,14 @@ export function copy(lang: Lang) {
     ],
     faq: [
       [
+        t('映画の基本料金には何が含まれますか？','What is included in each film?','电影基础价格包含哪些内容？'),
+        t(
+          'あなただけの短編映画は主人公1名・約60秒・ポスター風タイトル画像1枚、ウェディング映画はお二人・約120秒・記念画像5枚です。どちらも物語構成・映画音楽・軽微な修正1回を含み、Full HD（1920×1080、16:9）のMP4で納品します。',
+          'Personal Cinema includes one lead, about 60 seconds of film and one poster-style title image. Luxury Wedding Cinema includes two leads, about 120 seconds of film and five keepsake stills. Both include story development, a score and one round of minor revisions. Delivery is Full HD MP4 (1920×1080, 16:9).',
+          '个人电影约60秒，含一位主角及1张电影海报风格片名图。典藏婚礼电影约120秒，含两位主角及5张纪念照。两者均含故事构思、电影配乐和1次小幅修改，以全高清 MP4（1920×1080，16:9）交付。'
+        ),
+      ],
+      [
         t(
           '一人でも、家族でも相談できますか？',
           'Can I commission something for myself or my family?',
@@ -151,9 +159,9 @@ export function copy(lang: Lang) {
       [
         t('いつ届きますか？', 'When could I receive my work?', '多久可以收到作品？'),
         t(
-          'Dream Portraitは、写真確認の翌営業日から3営業日以内に初稿、承認の翌営業日から2営業日以内に全5枚を納品します。その他の制作は個別に日程をご案内します。',
-          'For Dream Portrait, the proof is due within three business days starting the next business day after we accept your photos. All five portraits are due within two business days starting the next business day after you approve the proof. Other schedules are agreed individually.',
-          '梦幻肖像方案自照片确认后的首个工作日起，3个工作日内提供初稿。自初稿获批后的首个工作日起，2个工作日内交付全部5张肖像。其他方案另行商定。',
+          'Dream Portraitは、写真確認の翌営業日から3営業日以内に初稿、承認の翌営業日から2営業日以内に全5枚を納品します。短編映画とウェディング映画は写真とご希望の確認後10営業日以内に初稿、承認後5営業日以内に納品します。その他の制作は個別に日程をご案内します。',
+          'For Dream Portrait, the proof is due within three business days starting the next business day after we accept your photos. All five portraits are due within two business days starting the next business day after you approve the proof. For both film plans, we send a proof within 10 business days of confirming your photos and preferences and deliver within 5 business days of approval. Other schedules are agreed individually.',
+          '梦幻肖像方案自照片确认后的首个工作日起，3个工作日内提供初稿。自初稿获批后的首个工作日起，2个工作日内交付全部5张肖像。两种电影方案均在确认照片和需求后10个工作日内提供初稿，确认初稿后5个工作日内交付。其他方案另行商定。',
         ),
       ],
       [
@@ -193,6 +201,11 @@ export function copy(lang: Lang) {
         ),
       ],
       terms: [
+        t(
+          'あなただけの短編映画とウェディング映画は、注文確認画面の税込固定価格で軽微な修正1回を含みます。特注や追加サービスは別途お見積もりし、事前の同意なく追加料金を請求することはありません。',
+          'Both film plans include one round of minor revisions at the fixed, tax-inclusive checkout price. We quote custom work and extras separately and obtain your approval before any additional charge.',
+          '两种电影方案均以订单确认页显示的含税固定价结算，含1次小幅修改。定制及额外服务另行报价，未经您事先同意不会额外收费。'
+        ),
         t(
           'お問い合わせだけでは注文・予約・支払いは成立しません。Dream Portraitは18歳以上のご本人向けのデジタル受注制作です。初回は通貨ごとに受付上限があり、お一人1セット。注文画面の総額をStripeの決済画面に表示される方法で一括前払いし、使用許可のあるご本人の写真から個人利用のJPEGを5枚制作します。写真と作品の受け渡しには、決済時のメールアドレスで利用できるGoogle アカウントが必要です。商品ページと特定商取引法に基づく表記で納期・修正・返金条件をご確認ください。',
           'An enquiry creates no order or payment obligation. Dream Portrait is a custom digital order for adults aged 18 or over, with an initial limit per currency. A single advance payment of the displayed total via a method shown at Stripe checkout covers five personal-use JPEGs of the buyer. One set per person. Your checkout email must work with Google Drive to submit photos and receive your portraits. See the product and commercial disclosure pages for delivery, revisions and refunds.',

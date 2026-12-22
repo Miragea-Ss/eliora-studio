@@ -1,23 +1,32 @@
 ---
 import {catalog,localize,url,type Lang} from '../data/studio'
+import {filmCopy,isFilm} from '../data/films'
 import settings from '../data/catalog.json'
 import {marketFor,formatPrice} from '../data/pricing'
 import {destination} from '../data/destinations'
-const {lang,id,order=false,heritage=false}=Astro.props as {lang:Lang,id:'wedding'|'honeymoon'|'cinema',order?:boolean,heritage?:boolean}
+const {lang,id,order=false,heritage=false}=Astro.props as {lang:Lang,id:'wedding'|'honeymoon'|'cinema'|'weddingFilm',order?:boolean,heritage?:boolean}
 const t=localize(lang)
 const plan=catalog(lang).plans[id]
 const total=formatPrice(plan,lang,marketFor(lang).currency)
+const film=isFilm(id)?filmCopy(lang,id):null
 const payment=destination(id,lang)
 const days=settings[id].proofDays
 const delivery=settings[id].deliveryDays
 ---
 <section class="commission" id={'order-'+id}>
- <h2>{plan.name} · {total}</h2>
+ <h2>{plan.name} · {total}{film && t('（税込）',' (tax included)','（含税）')}</h2>
+ {film?.intro && <p>{film.intro}</p>}
  <p>{plan.content} · {t('一括払い','One payment','一次性付款')}</p>
+ {film && <>
+   <p>{film.label} · {film.scope} {payment && film.ready}</p>
+   <p class="spec">Full HD 1920×1080 · 16:9 · MP4 · {film.format}</p>
+   <p>{film.extras}</p>
+ </>}
  <p>{t('写真とご希望の確認後'+days+'営業日以内に初稿、承認後'+delivery+'営業日以内に納品します。','We’ll send a proof within '+days+' business days of confirming your photos and preferences. You’ll receive the finished work within '+delivery+' business days of approving the proof.','确认照片和需求后 '+days+' 个工作日内提供初稿，您确认初稿后 '+delivery+' 个工作日内交付。')}</p>
  <p>{t('初稿承認前は全額返金します。承認後のお客様都合による返金は原則お受けできません。','Cancel before approving the proof for a full refund. After approval, we generally cannot refund a change of mind.','确认初稿前可取消并获得全额退款。确认后原则上不因个人原因退款。')}</p>
  <p>{t('決済時のメールアドレスに写真とご希望の提出方法をお送りします。写真のメール添付はご遠慮ください。','We’ll send instructions for sharing photos and preferences to your checkout email. Please do not email photos.','我们会向付款邮箱发送提交照片及需求的说明。请勿通过邮件发送照片。')}</p>
  {order && <p><a href={url(lang,'legal/tokusho')+'#order-'+id}>{t('販売条件','Sales terms','交易说明')}</a> · <a href={url(lang,'terms')}>{t('利用規約','Terms','服务条款')}</a> · <a href={url(lang,'privacy')}>{t('プライバシー','Privacy','隐私政策')}</a></p>}
+ {order && film && !payment && <p>{film.pending}</p>}
  {order && payment && <form action={payment} method="get" data-orderplan={id}>
    <input type="hidden" name="locale" value={lang}/>
    <label>{t('テーマ','Theme','主题')}
@@ -36,22 +45,30 @@ const delivery=settings[id].deliveryDays
   const choice=form.querySelector('select')!
   const consent=form.querySelector<HTMLInputElement>('input[type=checkbox]')!
   const key=form.dataset.orderplan+'_'
-  const seed=key+new URL(location.href).searchParams.get('theme')
+  const here=new URL(location.href)
+  const seed=key+here.searchParams.get('theme')
   if([...choice.options].some(o=>o.value===seed))choice.value=seed
   consent.oninvalid=()=>consent.setCustomValidity(consent.checked?'':consent.dataset.warning!)
   consent.onchange=()=>consent.setCustomValidity('')
-  const sync=()=>{
+  const sync=(changed=false)=>{
+   const anchor='#order-'+form.dataset.orderplan
+   const current=new URL(location.href)
+   const ownsSwitch=changed || current.hash===anchor || (!current.hash && (choice.value===seed || document.querySelectorAll('form[data-orderplan]').length===1))
    consent.checked=false
    const theme=choice.value.slice(key.length)
    document.querySelectorAll<HTMLAnchorElement>('[data-switch],a[href*="plan='+form.dataset.orderplan+'"]').forEach(a=>{
     const u=new URL(a.href)
+    if(a.hasAttribute('data-switch')){
+     if(!ownsSwitch)return
+     u.hash=anchor
+    }
     if(theme==='later')u.searchParams.delete('theme')
     else u.searchParams.set('theme',theme)
     a.href=u.href
    })
   }
-  choice.onchange=sync
-  window.addEventListener('pageshow',sync)
+  choice.onchange=()=>sync(true)
+  window.addEventListener('pageshow',()=>sync())
   sync()
  }
 </script>
@@ -59,7 +76,8 @@ const delivery=settings[id].deliveryDays
 .commission{width:100%;min-width:0;line-height:1.7;scroll-margin-top:105px;font-size:15px;padding:18px 0;overflow-wrap:anywhere}
 .commission h2{color:var(--gold,#e4c899);font-size:22px;margin:0 0 12px;line-height:1.4}
 .commission p{margin:.6em 0}.commission a{text-decoration:underline}
-.commission select{display:block;width:100%;color:#fff;background:#1d1c21;border:1px solid #ccbb9875;min-height:46px;padding:8px;font-size:16px}
+.commission .spec{color:var(--gold,#e4c899)}
+.commission select{min-width:0;max-width:100%;display:block;width:100%;color:#fff;background:#1d1c21;border:1px solid #ccbb9875;min-height:46px;padding:8px;font-size:16px}
 .fixed{color:var(--gold);padding:12px 0;border-block:1px solid #ccbb9850}
 .accept{display:flex;gap:10px;cursor:pointer;align-items:center;min-height:44px}
 .accept input{width:19px;height:19px;appearance:auto;flex:none}
